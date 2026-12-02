@@ -12,6 +12,10 @@ import { authRouter } from "./modules/auth/auth.route.js";
 import { healthRouter } from "./modules/health/health.route.js";
 import { googleDriveIntegrationRouter, workspaceMediaRouter } from "./modules/media/media.route.js";
 import { workspacePostsRouter } from "./modules/posts/posts.route.js";
+import {
+  socialOAuthCallbackRouter,
+  workspaceSocialAccountsRouter,
+} from "./modules/social-accounts/socialAccounts.route.js";
 import { workspacesRouter } from "./modules/workspaces/workspaces.route.js";
 
 export function createApp(): express.Express {
@@ -56,7 +60,9 @@ export function createApp(): express.Express {
   apiV1.use("/workspaces/:workspaceId/media", workspaceMediaRouter);
   apiV1.use("/workspaces/:workspaceId/ai", workspaceAiRouter);
   apiV1.use("/workspaces/:workspaceId/posts", workspacePostsRouter);
+  apiV1.use("/workspaces/:workspaceId/social-accounts", workspaceSocialAccountsRouter);
   apiV1.use("/integrations/google-drive", googleDriveIntegrationRouter);
+  apiV1.use("/integrations", socialOAuthCallbackRouter);
 
   app.use("/api/v1", apiV1);
   app.use(notFoundHandler);

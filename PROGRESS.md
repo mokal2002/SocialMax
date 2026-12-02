@@ -72,9 +72,18 @@
 - [x] Upgraded `ComposerPage` with draft persistence, Media Library picker modal, per-platform variant editor, live validation, and approval workflow controls
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test` (19 tests across 4 workspaces), `build`
 
+## Phase 8 — Social account OAuth and adapters
+
+- [x] Verified official OAuth 2.0 endpoints & scopes and documented Meta, LinkedIn, and YouTube in `docs/providers/`
+- [x] Shared `SocialAccountSummary`, `AccountCapabilities`, and `ProviderSetupStatus` schemas ([shared/src/schemas/social.ts](shared/src/schemas/social.ts))
+- [x] `SocialAccount` and separated encrypted `SocialCredential` Mongoose models (`AES-256-GCM`)
+- [x] `SocialProviderAdapter` interface + `MetaSocialProvider`, `LinkedInSocialProvider`, and `YouTubeSocialProvider` adapters
+- [x] `/api/v1/workspaces/:workspaceId/social-accounts/*` & `/api/v1/integrations/:provider/callback` routes with state validation, RBAC, and disconnect/revoke
+- [x] Wired `SocialAccountsPage` to live provider status, connected accounts, Setup Checklist modal, and Disconnect confirmation
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 8 — Social account OAuth and adapters
 - [ ] Phase 9 — Publishing queue and scheduling
 - [ ] Phase 10 — Calendar and notifications
 - [ ] Phase 11 — Inbox and analytics

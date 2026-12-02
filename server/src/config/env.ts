@@ -50,6 +50,24 @@ const envSchema = z
     OPENAI_API_KEY: z.string().optional().default(""),
     OPENAI_TEXT_MODEL: z.string().optional().default("gpt-4o-mini"),
     AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(25000),
+    META_APP_ID: z.string().optional().default(""),
+    META_APP_SECRET: z.string().optional().default(""),
+    META_REDIRECT_URI: z
+      .string()
+      .optional()
+      .default("http://localhost:5000/api/v1/integrations/meta/callback"),
+    LINKEDIN_CLIENT_ID: z.string().optional().default(""),
+    LINKEDIN_CLIENT_SECRET: z.string().optional().default(""),
+    LINKEDIN_REDIRECT_URI: z
+      .string()
+      .optional()
+      .default("http://localhost:5000/api/v1/integrations/linkedin/callback"),
+    GOOGLE_YOUTUBE_CLIENT_ID: z.string().optional().default(""),
+    GOOGLE_YOUTUBE_CLIENT_SECRET: z.string().optional().default(""),
+    YOUTUBE_REDIRECT_URI: z
+      .string()
+      .optional()
+      .default("http://localhost:5000/api/v1/integrations/youtube/callback"),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === "production") {

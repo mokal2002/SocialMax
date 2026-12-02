@@ -6,6 +6,8 @@ import {
   HealthResponseSchema,
   MediaAssetSummarySchema,
   PostSummarySchema,
+  ProviderSetupStatusSchema,
+  SocialAccountSummarySchema,
   WorkspaceMemberSummarySchema,
   WorkspaceSummarySchema,
   type AiJobSummary,
@@ -22,7 +24,9 @@ import {
   type LoginInput,
   type MediaAssetSummary,
   type PostSummary,
+  type ProviderSetupStatus,
   type RegisterInput,
+  type SocialAccountSummary,
   type UpdateMemberRoleInput,
   type UpdatePostInput,
   type UpdateWorkspaceInput,
@@ -394,4 +398,37 @@ export async function rejectPostApi(
 
 export async function deletePostApi(workspaceId: string, postId: string): Promise<void> {
   await fetchJson(`/api/v1/workspaces/${workspaceId}/posts/${postId}`, { method: "DELETE" });
+}
+
+export async function fetchWorkspaceSocialAccounts(workspaceId: string): Promise<{
+  accounts: SocialAccountSummary[];
+  providers: ProviderSetupStatus[];
+}> {
+  const data = await fetchJson<{ accounts: unknown; providers: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/social-accounts`,
+  );
+  return {
+    accounts: z.array(SocialAccountSummarySchema).parse(data.accounts),
+    providers: z.array(ProviderSetupStatusSchema).parse(data.providers),
+  };
+}
+
+export async function createSocialConnectUrlApi(
+  workspaceId: string,
+  provider: string,
+): Promise<string> {
+  const data = await fetchJson<{ authUrl: string }>(
+    `/api/v1/workspaces/${workspaceId}/social-accounts/${provider}/connect-url`,
+    { method: "POST" },
+  );
+  return data.authUrl;
+}
+
+export async function disconnectSocialAccountApi(
+  workspaceId: string,
+  accountId: string,
+): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/social-accounts/${accountId}`, {
+    method: "DELETE",
+  });
 }
