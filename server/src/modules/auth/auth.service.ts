@@ -101,6 +101,14 @@ export async function registerUser(
     throw new AppError(409, "EMAIL_IN_USE", "An account with this email already exists.");
   }
 
+  if (input.workspaceName?.trim() && input.workspaceName.trim() === input.password) {
+    throw new AppError(
+      400,
+      "INVALID_WORKSPACE_NAME",
+      "Workspace name cannot be the same as your password.",
+    );
+  }
+
   const passwordHash = await hashPassword(input.password);
   const user = await UserModel.create({
     name: input.name,
