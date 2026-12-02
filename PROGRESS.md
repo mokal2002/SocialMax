@@ -82,9 +82,17 @@
 - [x] Wired `SocialAccountsPage` to live provider status, connected accounts, Setup Checklist modal, and Disconnect confirmation
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
+## Phase 9 — Publishing queue and scheduling
+
+- [x] Shared `SchedulePostInput` & `PublishJobSummary` schemas ([shared/src/schemas/publishing.ts](shared/src/schemas/publishing.ts))
+- [x] `PublishJob` Mongoose model with unique `idempotencyKey` and `queueMode` (`bullmq_redis` / `dev_fallback`)
+- [x] Idempotent `executePublishJob` with atomic locking, transient vs permanent error handling, exponential backoff metadata, and `partially_published` parent status computation
+- [x] `/posts/:postId/schedule`, `/publish-now`, `/cancel-schedule`, and `/publishing/jobs` routes with BullMQ enqueueing when Redis is configured
+- [x] Added Schedule, Publish Now, Cancel Schedule, and Publishing Queue & Job History panel to `ComposerPage`
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 9 — Publishing queue and scheduling
 - [ ] Phase 10 — Calendar and notifications
 - [ ] Phase 11 — Inbox and analytics
 - [ ] Phase 12 — Automation

@@ -23,11 +23,15 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import {
   ApiClientError,
   approvePostApi,
+  cancelPostScheduleApi,
   createPostApi,
   deletePostApi,
+  fetchPublishJobs,
   fetchWorkspaceMedia,
   fetchWorkspacePosts,
+  publishPostNowApi,
   rejectPostApi,
+  schedulePostApi,
   submitPostApprovalApi,
   updatePostApi,
 } from "../../lib/api";
@@ -81,6 +85,17 @@ export function ComposerPage() {
     queryKey: ["workspace-media", workspaceId],
     queryFn: () => fetchWorkspaceMedia(workspaceId!),
     enabled: Boolean(workspaceId),
+  });
+
+  const publishJobsQuery = useQuery({
+    queryKey: ["publish-jobs", workspaceId],
+    queryFn: () => fetchPublishJobs(workspaceId!),
+    enabled: Boolean(workspaceId),
+  });
+
+  const [scheduleDatetime, setScheduleDatetime] = useState(() => {
+    const d = new Date(Date.now() + 3600_000);
+    return d.toISOString().slice(0, 16);
   });
 
   const mediaById = new Map((mediaQuery.data ?? []).map((m) => [m.id, m]));
@@ -205,6 +220,46 @@ export function ComposerPage() {
       await queryClient.invalidateQueries({ queryKey: ["workspace-posts", workspaceId] });
     } catch (err) {
       setErrorMessage(err instanceof ApiClientError ? err.message : "Failed to return post.");
+    }
+  };
+
+  const handleSchedulePost = async (postId: string) => {
+    if (!workspaceId) return;
+    setErrorMessage(null);
+    try {
+      const iso = new Date(scheduleDatetime).toISOString();
+      const res = await schedulePostApi(workspaceId, postId, iso);
+      setStatusMessage(`"${res.post.title}" scheduled (${res.jobs[0]?.queueMode ?? "queued"}).`);
+      await queryClient.invalidateQueries({ queryKey: ["workspace-posts", workspaceId] });
+      await queryClient.invalidateQueries({ queryKey: ["publish-jobs", workspaceId] });
+    } catch (err) {
+      setErrorMessage(err instanceof ApiClientError ? err.message : "Failed to schedule post.");
+    }
+  };
+
+  const handlePublishNow = async (postId: string) => {
+    if (!workspaceId) return;
+    setErrorMessage(null);
+    try {
+      const res = await publishPostNowApi(workspaceId, postId);
+      setStatusMessage(`Publish attempt finished with status: ${res.post.status}`);
+      await queryClient.invalidateQueries({ queryKey: ["workspace-posts", workspaceId] });
+      await queryClient.invalidateQueries({ queryKey: ["publish-jobs", workspaceId] });
+    } catch (err) {
+      setErrorMessage(err instanceof ApiClientError ? err.message : "Publish failed.");
+    }
+  };
+
+  const handleCancelSchedule = async (postId: string) => {
+    if (!workspaceId) return;
+    setErrorMessage(null);
+    try {
+      const updated = await cancelPostScheduleApi(workspaceId, postId);
+      setStatusMessage(`Schedule cancelled for "${updated.title}".`);
+      await queryClient.invalidateQueries({ queryKey: ["workspace-posts", workspaceId] });
+      await queryClient.invalidateQueries({ queryKey: ["publish-jobs", workspaceId] });
+    } catch (err) {
+      setErrorMessage(err instanceof ApiClientError ? err.message : "Failed to cancel schedule.");
     }
   };
 
@@ -506,6 +561,40 @@ export function ComposerPage() {
                     </button>
                   </>
                 ) : null}
+                {canEdit && post.status === "approved" ? (
+                  <>
+                    <input
+                      type="datetime-local"
+                      aria-label={`Schedule time for ${post.title}`}
+                      value={scheduleDatetime}
+                      onChange={(e) => setScheduleDatetime(e.target.value)}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleSchedulePost(post.id)}
+                      className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700"
+                    >
+                      Schedule
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handlePublishNow(post.id)}
+                      className="rounded-lg border border-indigo-300 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:text-indigo-300"
+                    >
+                      Publish Now
+                    </button>
+                  </>
+                ) : null}
+                {canEdit && post.status === "scheduled" ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleCancelSchedule(post.id)}
+                    className="rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
+                  >
+                    Cancel Schedule
+                  </button>
+                ) : null}
                 {canEdit ? (
                   <button
                     type="button"
@@ -523,6 +612,46 @@ export function ComposerPage() {
             <p className="text-sm text-slate-500">
               No saved drafts or posts in this workspace yet.
             </p>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          Publishing Queue & Job History
+        </h2>
+        <div className="mt-4 space-y-2 text-xs">
+          {(publishJobsQuery.data ?? []).map((job) => (
+            <div
+              key={job.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50"
+            >
+              <div>
+                <span className="font-semibold uppercase text-slate-800 dark:text-slate-200">
+                  {job.provider}
+                </span>
+                <span className="ml-2 text-slate-500">
+                  Mode: {job.queueMode} • Attempts: {job.attempts}/{job.maxAttempts}
+                </span>
+                {job.lastError ? (
+                  <div className="mt-1 text-rose-600 dark:text-rose-400">{job.lastError}</div>
+                ) : null}
+              </div>
+              <StatusBadge
+                tone={
+                  job.status === "completed"
+                    ? "success"
+                    : job.status === "queued" || job.status === "processing"
+                      ? "indigo"
+                      : "danger"
+                }
+              >
+                {job.status}
+              </StatusBadge>
+            </div>
+          ))}
+          {(publishJobsQuery.data ?? []).length === 0 ? (
+            <p className="text-slate-500">No publishing jobs queued or executed yet.</p>
           ) : null}
         </div>
       </section>

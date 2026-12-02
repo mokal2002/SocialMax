@@ -7,6 +7,7 @@ import {
   MediaAssetSummarySchema,
   PostSummarySchema,
   ProviderSetupStatusSchema,
+  PublishJobSummarySchema,
   SocialAccountSummarySchema,
   WorkspaceMemberSummarySchema,
   WorkspaceSummarySchema,
@@ -25,6 +26,7 @@ import {
   type MediaAssetSummary,
   type PostSummary,
   type ProviderSetupStatus,
+  type PublishJobSummary,
   type RegisterInput,
   type SocialAccountSummary,
   type UpdateMemberRoleInput,
@@ -431,4 +433,54 @@ export async function disconnectSocialAccountApi(
   await fetchJson(`/api/v1/workspaces/${workspaceId}/social-accounts/${accountId}`, {
     method: "DELETE",
   });
+}
+
+export async function schedulePostApi(
+  workspaceId: string,
+  postId: string,
+  scheduledAt: string,
+): Promise<{ post: PostSummary; jobs: PublishJobSummary[] }> {
+  const data = await fetchJson<{ post: unknown; jobs: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}/schedule`,
+    {
+      method: "POST",
+      body: JSON.stringify({ scheduledAt }),
+    },
+  );
+  return {
+    post: PostSummarySchema.parse(data.post),
+    jobs: z.array(PublishJobSummarySchema).parse(data.jobs),
+  };
+}
+
+export async function publishPostNowApi(
+  workspaceId: string,
+  postId: string,
+): Promise<{ post: PostSummary; jobs: PublishJobSummary[] }> {
+  const data = await fetchJson<{ post: unknown; jobs: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}/publish-now`,
+    { method: "POST" },
+  );
+  return {
+    post: PostSummarySchema.parse(data.post),
+    jobs: z.array(PublishJobSummarySchema).parse(data.jobs),
+  };
+}
+
+export async function cancelPostScheduleApi(
+  workspaceId: string,
+  postId: string,
+): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}/cancel-schedule`,
+    { method: "POST" },
+  );
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function fetchPublishJobs(workspaceId: string): Promise<PublishJobSummary[]> {
+  const data = await fetchJson<{ jobs: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/publishing/jobs`,
+  );
+  return z.array(PublishJobSummarySchema).parse(data.jobs);
 }

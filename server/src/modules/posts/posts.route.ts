@@ -1,7 +1,16 @@
-import { CreatePostInputSchema, UpdatePostInputSchema } from "@socialmax/shared";
+import {
+  CreatePostInputSchema,
+  SchedulePostInputSchema,
+  UpdatePostInputSchema,
+} from "@socialmax/shared";
 import { Router } from "express";
 import { requireAuth, requireCsrf, requireWorkspaceRole } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
+import {
+  cancelScheduleHandler,
+  publishNowHandler,
+  schedulePostHandler,
+} from "../publishing/publishing.controller.js";
 import {
   approvePostHandler,
   createPostHandler,
@@ -57,6 +66,28 @@ workspacePostsRouter.post(
   requireCsrf,
   requireWorkspaceRole(["owner", "admin"]),
   rejectPostHandler,
+);
+
+workspacePostsRouter.post(
+  "/:postId/schedule",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin", "editor"]),
+  validateBody(SchedulePostInputSchema),
+  schedulePostHandler,
+);
+
+workspacePostsRouter.post(
+  "/:postId/publish-now",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin", "editor"]),
+  publishNowHandler,
+);
+
+workspacePostsRouter.post(
+  "/:postId/cancel-schedule",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin", "editor"]),
+  cancelScheduleHandler,
 );
 
 workspacePostsRouter.delete(
