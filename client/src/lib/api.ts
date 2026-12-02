@@ -2,6 +2,8 @@ import {
   AiJobSummarySchema,
   AiProviderStatusSchema,
   AuthSessionResponseSchema,
+  AutomationRunSummarySchema,
+  AutomationSummarySchema,
   DriveConnectionStatusSchema,
   HealthResponseSchema,
   MediaAssetSummarySchema,
@@ -15,6 +17,9 @@ import {
   type AiJobSummary,
   type AiProviderStatus,
   type AuthSessionResponse,
+  type AutomationRunSummary,
+  type AutomationSummary,
+  type CreateAutomationInput,
   type CreatePostInput,
   type CreateWorkspaceInput,
   type DriveConnectionStatus,
@@ -604,5 +609,63 @@ export async function replyInboxItemApi(
   await fetchJson(`/api/v1/workspaces/${workspaceId}/inbox/${itemId}/reply`, {
     method: "POST",
     body: JSON.stringify({ replyText }),
+  });
+}
+
+export async function fetchWorkspaceAutomations(workspaceId: string): Promise<{
+  automations: AutomationSummary[];
+  runs: AutomationRunSummary[];
+}> {
+  const data = await fetchJson<{ automations: unknown; runs: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/automations`,
+  );
+  return {
+    automations: z.array(AutomationSummarySchema).parse(data.automations),
+    runs: z.array(AutomationRunSummarySchema).parse(data.runs),
+  };
+}
+
+export async function createAutomationApi(
+  workspaceId: string,
+  input: CreateAutomationInput,
+): Promise<AutomationSummary> {
+  const data = await fetchJson<{ automation: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/automations`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  return AutomationSummarySchema.parse(data.automation);
+}
+
+export async function toggleAutomationApi(
+  workspaceId: string,
+  automationId: string,
+  enable: boolean,
+): Promise<void> {
+  await fetchJson(
+    `/api/v1/workspaces/${workspaceId}/automations/${automationId}/${enable ? "resume" : "pause"}`,
+    { method: "POST" },
+  );
+}
+
+export async function runAutomationNowApi(
+  workspaceId: string,
+  automationId: string,
+): Promise<AutomationRunSummary> {
+  const data = await fetchJson<{ run: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/automations/${automationId}/run-now`,
+    { method: "POST" },
+  );
+  return AutomationRunSummarySchema.parse(data.run);
+}
+
+export async function deleteAutomationApi(
+  workspaceId: string,
+  automationId: string,
+): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/automations/${automationId}`, {
+    method: "DELETE",
   });
 }

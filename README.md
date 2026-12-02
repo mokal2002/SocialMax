@@ -2,7 +2,7 @@
 
 Production-minded AI-powered multi-tenant social media management platform built with TypeScript, React, Vite, Express, MongoDB, and BullMQ.
 
-> **Current Status:** Phase 11 Complete (Capability-Gated Unified Inbox & Verified Analytics Snapshots with CSV Export). See [PROGRESS.md](./PROGRESS.md) for the phase checklist.
+> **Current Status:** Phase 12 Complete (Rule-Based Automations with Human Approval Default, Pause/Resume, Quiet Hours, and Auditable Runs). See [PROGRESS.md](./PROGRESS.md) for the phase checklist.
 
 ## Repository Structure
 

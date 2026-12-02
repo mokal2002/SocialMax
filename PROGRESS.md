@@ -107,7 +107,14 @@
 - [x] Wired `AnalyticsPage` and `InboxPage` to live APIs with honest empty/demo toggles
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
+## Phase 12 — Automation
+
+- [x] Shared automation schemas ([shared/src/schemas/automations.ts](shared/src/schemas/automations.ts))
+- [x] `Automation` and `AutomationRun` Mongoose models with quiet hours, timezone, and `approval_required` default
+- [x] `/api/v1/workspaces/:workspaceId/automations/*` routes enforcing Owner/Admin-only `auto_publish`, pause/resume skipping, and auditable `AutomationRun` + `AuditLog` entries
+- [x] Wired `AutomationsPage` to live rules, pause/resume, Run Now, and auditable run history
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 12 — Automation
 - [ ] Phase 13 — Production hardening and release

@@ -10,6 +10,7 @@ import { requestContextMiddleware } from "./middleware/requestContext.js";
 import { workspaceAiRouter } from "./modules/ai/ai.route.js";
 import { workspaceAnalyticsRouter } from "./modules/analytics/analytics.route.js";
 import { authRouter } from "./modules/auth/auth.route.js";
+import { workspaceAutomationsRouter } from "./modules/automations/automations.route.js";
 import { workspaceCalendarRouter } from "./modules/calendar/calendar.route.js";
 import { healthRouter } from "./modules/health/health.route.js";
 import { workspaceInboxRouter } from "./modules/inbox/inbox.route.js";
@@ -70,6 +71,7 @@ export function createApp(): express.Express {
   apiV1.use("/workspaces/:workspaceId/notifications", workspaceNotificationsRouter);
   apiV1.use("/workspaces/:workspaceId/analytics", workspaceAnalyticsRouter);
   apiV1.use("/workspaces/:workspaceId/inbox", workspaceInboxRouter);
+  apiV1.use("/workspaces/:workspaceId/automations", workspaceAutomationsRouter);
   apiV1.use("/workspaces/:workspaceId/social-accounts", workspaceSocialAccountsRouter);
   apiV1.use("/integrations/google-drive", googleDriveIntegrationRouter);
   apiV1.use("/integrations", socialOAuthCallbackRouter);

@@ -7,3 +7,4 @@ export * from "./schemas/posts.js";
 export * from "./schemas/social.js";
 export * from "./schemas/publishing.js";
 export * from "./schemas/notifications.js";
+export * from "./schemas/automations.js";
