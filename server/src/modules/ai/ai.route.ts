@@ -1,4 +1,8 @@
-import { GenerateAiTextInputSchema } from "@socialmax/shared";
+import {
+  GenerateAiImageInputSchema,
+  GenerateAiTextInputSchema,
+  GenerateAiVideoInputSchema,
+} from "@socialmax/shared";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { env } from "../../config/env.js";
@@ -6,7 +10,11 @@ import { requireAuth, requireCsrf, requireWorkspaceRole } from "../../middleware
 import { AppError } from "../../middleware/errorHandler.js";
 import { validateBody } from "../../middleware/validate.js";
 import {
+  cancelAiJobHandler,
+  generateAiImageHandler,
   generateAiTextHandler,
+  generateAiVideoHandler,
+  getAiJobHandler,
   getAiStatusHandler,
   listAiHistoryHandler,
 } from "./ai.controller.js";
@@ -43,6 +51,19 @@ workspaceAiRouter.get(
   listAiHistoryHandler,
 );
 
+workspaceAiRouter.get(
+  "/jobs/:jobId",
+  requireWorkspaceRole(["owner", "admin", "editor", "viewer"]),
+  getAiJobHandler,
+);
+
+workspaceAiRouter.post(
+  "/jobs/:jobId/cancel",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin", "editor"]),
+  cancelAiJobHandler,
+);
+
 workspaceAiRouter.post(
   "/generate-text",
   requireCsrf,
@@ -50,4 +71,22 @@ workspaceAiRouter.post(
   aiRateLimiter,
   validateBody(GenerateAiTextInputSchema),
   generateAiTextHandler,
+);
+
+workspaceAiRouter.post(
+  "/generate-image",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin", "editor"]),
+  aiRateLimiter,
+  validateBody(GenerateAiImageInputSchema),
+  generateAiImageHandler,
+);
+
+workspaceAiRouter.post(
+  "/generate-video",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin", "editor"]),
+  aiRateLimiter,
+  validateBody(GenerateAiVideoInputSchema),
+  generateAiVideoHandler,
 );

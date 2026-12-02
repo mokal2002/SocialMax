@@ -7,8 +7,11 @@ export interface AiJobDocument extends Document {
   modelName: string;
   taskType: string;
   inputSummary: string;
-  status: "completed" | "failed" | "queued" | "processing";
+  status: "completed" | "failed" | "queued" | "processing" | "cancelled";
   result: Record<string, unknown> | null;
+  mediaAssetId: Types.ObjectId | null;
+  providerJobId: string | null;
+  costEstimate: string | null;
   usage: {
     promptTokens?: number;
     completionTokens?: number;
@@ -50,11 +53,24 @@ const aiJobSchema = new Schema<AiJobDocument>(
     },
     status: {
       type: String,
-      enum: ["completed", "failed", "queued", "processing"],
+      enum: ["completed", "failed", "queued", "processing", "cancelled"],
       required: true,
     },
     result: {
       type: Schema.Types.Mixed,
+      default: null,
+    },
+    mediaAssetId: {
+      type: Schema.Types.ObjectId,
+      ref: "MediaAsset",
+      default: null,
+    },
+    providerJobId: {
+      type: String,
+      default: null,
+    },
+    costEstimate: {
+      type: String,
       default: null,
     },
     usage: {

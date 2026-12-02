@@ -49,6 +49,28 @@ export const AiTextResultSchema = z.object({
 });
 export type AiTextResult = z.infer<typeof AiTextResultSchema>;
 
+export const GenerateAiImageInputSchema = z.object({
+  provider: z.enum(AI_PROVIDERS).optional(),
+  prompt: z.string().trim().min(5, "Prompt must be at least 5 characters").max(2000),
+  aspectRatio: z.enum(["1:1", "16:9", "9:16", "4:5"]).default("1:1"),
+  style: z.string().trim().max(120).optional().default("Modern editorial"),
+  platform: z.enum(SOCIAL_PROVIDERS).default("instagram"),
+});
+export type GenerateAiImageInput = z.infer<typeof GenerateAiImageInputSchema>;
+
+export const GenerateAiVideoInputSchema = z.object({
+  provider: z.enum(["gemini", "runway", "veo"]).optional(),
+  prompt: z.string().trim().min(5, "Prompt must be at least 5 characters").max(2000),
+  aspectRatio: z.enum(["16:9", "9:16", "1:1"]).default("16:9"),
+  durationSeconds: z.coerce.number().int().min(4).max(15).default(6),
+  confirmBillable: z.literal(true, {
+    errorMap: () => ({
+      message: "Explicit user confirmation is required before starting a billable video job.",
+    }),
+  }),
+});
+export type GenerateAiVideoInput = z.infer<typeof GenerateAiVideoInputSchema>;
+
 export const AiJobSummarySchema = z.object({
   id: z.string(),
   workspaceId: z.string(),
@@ -57,8 +79,11 @@ export const AiJobSummarySchema = z.object({
   modelName: z.string(),
   taskType: z.string(),
   inputSummary: z.string(),
-  status: z.enum(["completed", "failed", "queued", "processing"]),
+  status: z.enum(["completed", "failed", "queued", "processing", "cancelled"]),
   result: AiTextResultSchema.nullable(),
+  mediaAssetId: z.string().nullable().default(null),
+  providerJobId: z.string().nullable().default(null),
+  costEstimate: z.string().nullable().default(null),
   usage: z
     .object({
       promptTokens: z.number().optional(),
@@ -75,6 +100,7 @@ export type AiJobSummary = z.infer<typeof AiJobSummarySchema>;
 export const AiProviderStatusSchema = z.object({
   geminiConfigured: z.boolean(),
   openaiConfigured: z.boolean(),
+  videoProviderConfigured: z.boolean().default(false),
   defaultProvider: z.enum(AI_PROVIDERS).nullable(),
 });
 export type AiProviderStatus = z.infer<typeof AiProviderStatusSchema>;

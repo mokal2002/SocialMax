@@ -12,7 +12,9 @@ import {
   type AuthSessionResponse,
   type CreateWorkspaceInput,
   type DriveConnectionStatus,
+  type GenerateAiImageInput,
   type GenerateAiTextInput,
+  type GenerateAiVideoInput,
   type HealthResponse,
   type InviteMemberInput,
   type LoginInput,
@@ -274,6 +276,45 @@ export async function generateAiTextApi(
       method: "POST",
       body: JSON.stringify(input),
     },
+  );
+  return AiJobSummarySchema.parse(data.job);
+}
+
+export async function generateAiImageApi(
+  workspaceId: string,
+  input: GenerateAiImageInput,
+): Promise<{ job: AiJobSummary; asset: MediaAssetSummary }> {
+  const data = await fetchJson<{ job: unknown; asset: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/ai/generate-image`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  return {
+    job: AiJobSummarySchema.parse(data.job),
+    asset: MediaAssetSummarySchema.parse(data.asset),
+  };
+}
+
+export async function generateAiVideoApi(
+  workspaceId: string,
+  input: GenerateAiVideoInput,
+): Promise<AiJobSummary> {
+  const data = await fetchJson<{ job: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/ai/generate-video`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  return AiJobSummarySchema.parse(data.job);
+}
+
+export async function cancelAiJobApi(workspaceId: string, jobId: string): Promise<AiJobSummary> {
+  const data = await fetchJson<{ job: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/ai/jobs/${jobId}/cancel`,
+    { method: "POST" },
   );
   return AiJobSummarySchema.parse(data.job);
 }

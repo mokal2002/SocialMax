@@ -8,9 +8,17 @@ import { SessionModel } from "../../models/Session.js";
 import { UserModel } from "../../models/User.js";
 import { WorkspaceModel } from "../../models/Workspace.js";
 import { WorkspaceMemberModel } from "../../models/WorkspaceMember.js";
+import type { AIImageProvider, AIVideoProvider } from "../../providers/ai/aiMediaProvider.js";
 import type { AITextProvider } from "../../providers/ai/aiTextProvider.js";
 import { OpenAiTextProvider } from "../../providers/ai/openaiTextProvider.js";
-import { generateWorkspaceAiText, listWorkspaceAiHistory } from "./ai.service.js";
+import {
+  cancelWorkspaceAiJob,
+  generateWorkspaceAiImage,
+  generateWorkspaceAiText,
+  getWorkspaceAiJob,
+  listWorkspaceAiHistory,
+  startWorkspaceAiVideo,
+} from "./ai.service.js";
 
 describe("Phase 5: AI Text Generation & History API", () => {
   const app = createApp();
@@ -220,5 +228,91 @@ describe("Phase 5: AI Text Generation & History API", () => {
     const history = await listWorkspaceAiHistory(wsId);
     expect(history).toHaveLength(1);
     expect(history[0]?.result?.caption).toBe("Draft for Spring Update");
+
+    // Image generation saves MediaAsset with source: "ai_generated"
+    const mockImageProvider: AIImageProvider = {
+      providerName: "gemini",
+      isConfigured: () => true,
+      generateImage: async () => ({
+        provider: "gemini",
+        modelName: "imagen-4.0-generate-001",
+        mimeType: "image/png",
+        buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        costEstimate: null,
+      }),
+    };
+
+    const imgResult = await generateWorkspaceAiImage(
+      wsId,
+      aliceUserId,
+      {
+        prompt: "Minimalist SaaS dashboard desk setup",
+        aspectRatio: "1:1",
+        style: "Modern editorial",
+        platform: "instagram",
+      },
+      { gemini: mockImageProvider, openai: mockImageProvider },
+    );
+    expect(imgResult.asset.source).toBe("ai_generated");
+    expect(imgResult.asset.workspaceId).toBe(wsId);
+    expect(imgResult.job.mediaAssetId).toBe(imgResult.asset.id);
+
+    // Video generation requires confirmBillable=true and rejects unconfigured provider
+    const missingConfirm = await alice
+      .post(`/api/v1/workspaces/${wsId}/ai/generate-video`)
+      .set("X-CSRF-Token", aliceCsrf)
+      .send({ prompt: "Product launch teaser", confirmBillable: false });
+    expect(missingConfirm.status).toBe(400);
+
+    const unconfiguredVideo = await alice
+      .post(`/api/v1/workspaces/${wsId}/ai/generate-video`)
+      .set("X-CSRF-Token", aliceCsrf)
+      .send({ prompt: "Product launch teaser", confirmBillable: true });
+    expect(unconfiguredVideo.status).toBe(400);
+    expect(unconfiguredVideo.body.error.code).toBe("AI_VIDEO_PROVIDER_NOT_CONFIGURED");
+
+    // Async video job lifecycle (queued -> completed, plus cancellation)
+    const mockVideoProvider: AIVideoProvider = {
+      providerName: "veo",
+      isConfigured: () => true,
+      startVideoJob: async () => ({
+        provider: "veo",
+        modelName: "veo-2.0",
+        providerJobId: "vid_job_99",
+        costEstimate: "~$0.50",
+      }),
+      pollVideoJob: async () => ({ status: "completed" }),
+      cancelVideoJob: async () => undefined,
+    };
+
+    const startedVideo = await startWorkspaceAiVideo(
+      wsId,
+      aliceUserId,
+      {
+        prompt: "Animated brand intro",
+        aspectRatio: "16:9",
+        durationSeconds: 6,
+        confirmBillable: true,
+      },
+      mockVideoProvider,
+    );
+    expect(startedVideo.status).toBe("queued");
+
+    const polledVideo = await getWorkspaceAiJob(wsId, startedVideo.id, mockVideoProvider);
+    expect(polledVideo.status).toBe("completed");
+
+    const startedVideo2 = await startWorkspaceAiVideo(
+      wsId,
+      aliceUserId,
+      {
+        prompt: "Second intro",
+        aspectRatio: "9:16",
+        durationSeconds: 4,
+        confirmBillable: true,
+      },
+      mockVideoProvider,
+    );
+    const cancelledVideo = await cancelWorkspaceAiJob(wsId, startedVideo2.id, mockVideoProvider);
+    expect(cancelledVideo.status).toBe("cancelled");
   });
 });

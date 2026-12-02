@@ -56,9 +56,16 @@
 - [x] Wired `AiStudioPage` to live AI status, generation, editable draft output, generation history, and `Send to Composer`
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test` (18 tests across 4 workspaces), `build`
 
+## Phase 6 — AI image and video generation
+
+- [x] `AIImageProvider` (`GeminiImageProvider` via `@google/genai` `generateImages`, `OpenAiImageProvider`) and `AIVideoProvider` (`UnconfiguredVideoProvider` — never simulates fake videos)
+- [x] `AIJob` extended with `mediaAssetId`, `providerJobId`, `costEstimate`, and `cancelled` status
+- [x] Endpoints: `POST /ai/generate-image` (saves `MediaAsset` with `source: "ai_generated"`), `POST /ai/generate-video` (`202` async with mandatory `confirmBillable: true`), `GET /ai/jobs/:jobId`, `POST /ai/jobs/:jobId/cancel`
+- [x] Added Image Generation and Async Video Generation tabs to `AiStudioPage`
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 6 — AI image and video generation
 - [ ] Phase 7 — Post composer and content variants
 - [ ] Phase 8 — Social account OAuth and adapters
 - [ ] Phase 9 — Publishing queue and scheduling

@@ -2,7 +2,7 @@
 
 Production-minded AI-powered multi-tenant social media management platform built with TypeScript, React, Vite, Express, MongoDB, and BullMQ.
 
-> **Current Status:** Phase 5 Complete (AI Studio Text Generation via Gemini/OpenAI Provider Abstraction, Brand Voice Guardrails, Usage Tracking, and Rate Limiting). See [PROGRESS.md](./PROGRESS.md) for the phase checklist.
+> **Current Status:** Phase 6 Complete (AI Image Generation linked to Media Library + Async AI Video Job Framework with Billable Confirmation). See [PROGRESS.md](./PROGRESS.md) for the phase checklist.
 
 ## Repository Structure
 
