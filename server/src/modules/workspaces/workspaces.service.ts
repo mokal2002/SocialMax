@@ -8,7 +8,21 @@ import type {
 } from "@socialmax/shared";
 import mongoose from "mongoose";
 import { AppError } from "../../middleware/errorHandler.js";
+import { AiJobModel } from "../../models/AIJob.js";
+import { AnalyticsSnapshotModel } from "../../models/AnalyticsSnapshot.js";
 import { AuditLogModel } from "../../models/AuditLog.js";
+import { AutomationModel } from "../../models/Automation.js";
+import { AutomationRunModel } from "../../models/AutomationRun.js";
+import { InboxItemModel } from "../../models/InboxItem.js";
+import { MediaAssetModel } from "../../models/MediaAsset.js";
+import { NotificationModel } from "../../models/Notification.js";
+import { OAuthStateModel } from "../../models/OAuthState.js";
+import { PostModel } from "../../models/Post.js";
+import { PostVariantModel } from "../../models/PostVariant.js";
+import { PublishJobModel } from "../../models/PublishJob.js";
+import { SocialAccountModel } from "../../models/SocialAccount.js";
+import { SocialCredentialModel } from "../../models/SocialCredential.js";
+import { StorageConnectionModel } from "../../models/StorageConnection.js";
 import { UserModel, type UserDocument } from "../../models/User.js";
 import { WorkspaceModel } from "../../models/Workspace.js";
 import { WorkspaceMemberModel } from "../../models/WorkspaceMember.js";
@@ -252,4 +266,26 @@ export async function listWorkspaceAuditLogs(workspaceId: string) {
     metadata: log.metadata,
     createdAt: log.createdAt.toISOString(),
   }));
+}
+
+export async function deleteWorkspaceAndData(workspaceId: string): Promise<void> {
+  await Promise.all([
+    PostVariantModel.deleteMany({ workspaceId }),
+    PostModel.deleteMany({ workspaceId }),
+    PublishJobModel.deleteMany({ workspaceId }),
+    MediaAssetModel.deleteMany({ workspaceId }),
+    StorageConnectionModel.deleteMany({ workspaceId }),
+    SocialCredentialModel.deleteMany({ workspaceId }),
+    SocialAccountModel.deleteMany({ workspaceId }),
+    AiJobModel.deleteMany({ workspaceId }),
+    AutomationRunModel.deleteMany({ workspaceId }),
+    AutomationModel.deleteMany({ workspaceId }),
+    AnalyticsSnapshotModel.deleteMany({ workspaceId }),
+    InboxItemModel.deleteMany({ workspaceId }),
+    NotificationModel.deleteMany({ workspaceId }),
+    OAuthStateModel.deleteMany({ workspaceId }),
+    AuditLogModel.deleteMany({ workspaceId }),
+    WorkspaceMemberModel.deleteMany({ workspaceId }),
+  ]);
+  await WorkspaceModel.deleteOne({ _id: workspaceId });
 }

@@ -8,6 +8,7 @@ import type { NextFunction, Request, Response } from "express";
 import { listUserWorkspaces } from "../auth/auth.service.js";
 import {
   createWorkspace,
+  deleteWorkspaceAndData,
   getWorkspaceById,
   inviteWorkspaceMember,
   listWorkspaceAuditLogs,
@@ -153,6 +154,19 @@ export async function listAuditLogsHandler(
   try {
     const logs = await listWorkspaceAuditLogs(String(req.params.workspaceId));
     res.status(200).json({ logs });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteWorkspaceHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    await deleteWorkspaceAndData(String(req.params.workspaceId));
+    res.status(200).json({ deleted: true });
   } catch (error) {
     next(error);
   }

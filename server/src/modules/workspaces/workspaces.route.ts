@@ -9,6 +9,7 @@ import { requireAuth, requireCsrf, requireWorkspaceRole } from "../../middleware
 import { validateBody } from "../../middleware/validate.js";
 import {
   createWorkspaceHandler,
+  deleteWorkspaceHandler,
   getWorkspaceHandler,
   inviteMemberHandler,
   listAuditLogsHandler,
@@ -78,4 +79,11 @@ workspacesRouter.get(
   "/:workspaceId/audit-logs",
   requireWorkspaceRole(["owner", "admin"]),
   listAuditLogsHandler,
+);
+
+workspacesRouter.delete(
+  "/:workspaceId",
+  requireCsrf,
+  requireWorkspaceRole(["owner"]),
+  deleteWorkspaceHandler,
 );

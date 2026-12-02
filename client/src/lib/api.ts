@@ -669,3 +669,9 @@ export async function deleteAutomationApi(
     method: "DELETE",
   });
 }
+
+export async function deleteWorkspaceApi(workspaceId: string): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}`, {
+    method: "DELETE",
+  });
+}

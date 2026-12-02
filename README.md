@@ -2,7 +2,7 @@
 
 Production-minded AI-powered multi-tenant social media management platform built with TypeScript, React, Vite, Express, MongoDB, and BullMQ.
 
-> **Current Status:** Phase 12 Complete (Rule-Based Automations with Human Approval Default, Pause/Resume, Quiet Hours, and Auditable Runs). See [PROGRESS.md](./PROGRESS.md) for the phase checklist.
+> **Current Status:** Phases 0–13 Complete (Full-Stack SocialMax Foundation, Auth/RBAC, Google Drive Media, AI Studio, Post Composer & Approval, Social OAuth Adapters, BullMQ Queue, Calendar, Inbox, Analytics, Automations, and Production Hardening). See [PROGRESS.md](./PROGRESS.md) and [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ## Repository Structure
 

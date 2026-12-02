@@ -115,6 +115,10 @@
 - [x] Wired `AutomationsPage` to live rules, pause/resume, Run Now, and auditable run history
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
-## Upcoming Phases
+## Phase 13 — Production hardening and release
 
-- [ ] Phase 13 — Production hardening and release
+- [x] NoSQL operator sanitization middleware ([sanitize.ts](server/src/middleware/sanitize.ts)) + strict production env validation
+- [x] Owner-only workspace data deletion (`DELETE /api/v1/workspaces/:workspaceId` cascading across all workspace collections + `SettingsPage` confirmation dialog)
+- [x] Production container Dockerfiles ([Dockerfile.server](Dockerfile.server), [Dockerfile.worker](Dockerfile.worker)) and deployment guide ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
+- [x] Security & deletion integration tests ([deletion.test.ts](server/src/modules/workspaces/deletion.test.ts))
+- [x] Final verification: `format:check`, `lint`, `typecheck`, `test`, and `build`

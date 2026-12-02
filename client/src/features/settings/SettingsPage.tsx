@@ -14,6 +14,7 @@ import { ModalDialog } from "../../components/ui/ModalDialog";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import {
   ApiClientError,
+  deleteWorkspaceApi,
   fetchWorkspaceAuditLogs,
   fetchWorkspaceMembers,
   inviteWorkspaceMemberApi,
@@ -32,6 +33,7 @@ export function SettingsPage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<WorkspaceMemberSummary | null>(null);
+  const [deleteWorkspaceModalOpen, setDeleteWorkspaceModalOpen] = useState(false);
 
   const workspaceForm = useForm<UpdateWorkspaceInput>({
     resolver: zodResolver(UpdateWorkspaceInputSchema),
@@ -403,6 +405,60 @@ export function SettingsPage() {
             className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
           >
             Remove Member
+          </button>
+        </div>
+      </ModalDialog>
+
+      {activeWorkspace.role === "owner" ? (
+        <section className="rounded-2xl border border-rose-200 bg-rose-50/40 p-6 dark:border-rose-900/60 dark:bg-rose-950/20">
+          <h2 className="text-base font-semibold text-rose-900 dark:text-rose-200">
+            Privacy & Data Deletion
+          </h2>
+          <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">
+            Permanently delete this workspace and all associated posts, media metadata, encrypted
+            credentials, AI jobs, automations, and audit logs.
+          </p>
+          <button
+            type="button"
+            onClick={() => setDeleteWorkspaceModalOpen(true)}
+            className="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700"
+          >
+            Delete Workspace & All Data
+          </button>
+        </section>
+      ) : null}
+
+      <ModalDialog
+        open={deleteWorkspaceModalOpen}
+        onClose={() => setDeleteWorkspaceModalOpen(false)}
+        title="Permanently Delete Workspace?"
+        description={`This will permanently delete "${activeWorkspace.name}" and all its data. This action cannot be undone.`}
+      >
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => setDeleteWorkspaceModalOpen(false)}
+            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await deleteWorkspaceApi(workspaceId);
+                setDeleteWorkspaceModalOpen(false);
+                await refreshSession();
+              } catch (err) {
+                setErrorMessage(
+                  err instanceof ApiClientError ? err.message : "Failed to delete workspace.",
+                );
+              }
+            }}
+            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
+          >
+            Permanently Delete
           </button>
         </div>
       </ModalDialog>

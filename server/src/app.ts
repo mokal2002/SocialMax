@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestContextMiddleware } from "./middleware/requestContext.js";
+import { sanitizeRequestInputs } from "./middleware/sanitize.js";
 import { workspaceAiRouter } from "./modules/ai/ai.route.js";
 import { workspaceAnalyticsRouter } from "./modules/analytics/analytics.route.js";
 import { authRouter } from "./modules/auth/auth.route.js";
@@ -52,6 +53,7 @@ export function createApp(): express.Express {
   app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+  app.use(sanitizeRequestInputs);
   app.use(
     pinoHttp({
       logger,
