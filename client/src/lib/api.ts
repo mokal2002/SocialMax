@@ -1,13 +1,17 @@
 import {
   AuthSessionResponseSchema,
+  DriveConnectionStatusSchema,
   HealthResponseSchema,
+  MediaAssetSummarySchema,
   WorkspaceMemberSummarySchema,
   WorkspaceSummarySchema,
   type AuthSessionResponse,
   type CreateWorkspaceInput,
+  type DriveConnectionStatus,
   type HealthResponse,
   type InviteMemberInput,
   type LoginInput,
+  type MediaAssetSummary,
   type RegisterInput,
   type UpdateMemberRoleInput,
   type UpdateWorkspaceInput,
@@ -174,4 +178,73 @@ export async function fetchWorkspaceAuditLogs(workspaceId: string): Promise<Audi
     `/api/v1/workspaces/${workspaceId}/audit-logs`,
   );
   return data.logs;
+}
+
+export async function fetchWorkspaceMedia(
+  workspaceId: string,
+  params?: { q?: string; mimeType?: string },
+): Promise<MediaAssetSummary[]> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.mimeType) search.set("mimeType", params.mimeType);
+  const qs = search.toString();
+  const data = await fetchJson<{ assets: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/media${qs ? `?${qs}` : ""}`,
+  );
+  return z.array(MediaAssetSummarySchema).parse(data.assets);
+}
+
+export async function uploadWorkspaceMediaApi(
+  workspaceId: string,
+  file: File,
+): Promise<MediaAssetSummary> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`/api/v1/workspaces/${workspaceId}/media/upload`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      ...(csrfTokenStore ? { "X-CSRF-Token": csrfTokenStore } : {}),
+    },
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiClientError(
+      response.status,
+      payload?.error?.code ?? "UPLOAD_FAILED",
+      payload?.error?.message ?? "Failed to upload media.",
+    );
+  }
+  return MediaAssetSummarySchema.parse(payload.asset);
+}
+
+export async function deleteWorkspaceMediaApi(workspaceId: string, mediaId: string): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/media/${mediaId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchDriveStatus(workspaceId: string): Promise<DriveConnectionStatus> {
+  const data = await fetchJson<{ drive: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/media/drive/status`,
+  );
+  return DriveConnectionStatusSchema.parse(data.drive);
+}
+
+export async function createDriveConnectUrlApi(workspaceId: string): Promise<string> {
+  const data = await fetchJson<{ authUrl: string }>(
+    `/api/v1/workspaces/${workspaceId}/media/drive/connect-url`,
+    { method: "POST" },
+  );
+  return data.authUrl;
+}
+
+export async function disconnectDriveApi(workspaceId: string): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/media/drive/disconnect`, {
+    method: "POST",
+  });
 }

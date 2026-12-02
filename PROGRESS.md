@@ -39,9 +39,17 @@
 - [x] `CalendarPage`, `MediaLibraryPage`, `InboxPage`, `AnalyticsPage` (Recharts + CSV export), and `AutomationsPage`
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
+## Phase 4 — Google Drive integration and Media Library
+
+- [x] Shared media & Drive status schemas ([shared/src/schemas/media.ts](shared/src/schemas/media.ts))
+- [x] AES-256-GCM token encryption ([tokenEncryption.ts](server/src/utils/tokenEncryption.ts)) and file safety (`validateUploadedMediaFile`, magic-byte verification, `NoopMalwareScanner` extension point in [fileSafety.ts](server/src/utils/fileSafety.ts))
+- [x] `StorageProvider` abstraction with `GoogleDriveStorageProvider` (multipart + resumable >=5 MB upload, `drive.file` scope, private by default) and `LocalDevStorageProvider` fallback for local dev
+- [x] `MediaAsset`, `StorageConnection`, and `OAuthState` MongoDB models plus `/api/v1/workspaces/:workspaceId/media/*` and `/api/v1/integrations/google-drive/callback` routes
+- [x] Interactive `MediaLibraryPage` with Drive status/setup checklist, upload, search, type filter, grid/list layout, and delete confirmation dialog
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test` (14 tests across 4 workspaces), `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 4 — Google Drive integration and Media Library
 - [ ] Phase 5 — AI Studio: text generation
 - [ ] Phase 6 — AI image and video generation
 - [ ] Phase 7 — Post composer and content variants

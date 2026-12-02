@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestContextMiddleware } from "./middleware/requestContext.js";
 import { authRouter } from "./modules/auth/auth.route.js";
 import { healthRouter } from "./modules/health/health.route.js";
+import { googleDriveIntegrationRouter, workspaceMediaRouter } from "./modules/media/media.route.js";
 import { workspacesRouter } from "./modules/workspaces/workspaces.route.js";
 
 export function createApp(): express.Express {
@@ -50,6 +51,8 @@ export function createApp(): express.Express {
   apiV1.use("/health", healthRouter);
   apiV1.use("/auth", authRouter);
   apiV1.use("/workspaces", workspacesRouter);
+  apiV1.use("/workspaces/:workspaceId/media", workspaceMediaRouter);
+  apiV1.use("/integrations/google-drive", googleDriveIntegrationRouter);
 
   app.use("/api/v1", apiV1);
   app.use(notFoundHandler);

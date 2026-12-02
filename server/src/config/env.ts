@@ -38,6 +38,13 @@ const envSchema = z
     SESSION_SECRET: z.string().optional().default("dev_session_secret_change_me_at_least_32_chars"),
     TOKEN_ENCRYPTION_KEY: z.string().optional().default("dev_32_byte_encryption_key_change_me"),
     ENABLE_DEMO_MODE: booleanFromEnv.default("true" as unknown as never),
+    GOOGLE_CLIENT_ID: z.string().optional().default(""),
+    GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+    GOOGLE_REDIRECT_URI: z
+      .string()
+      .optional()
+      .default("http://localhost:5000/api/v1/integrations/google-drive/callback"),
+    GOOGLE_DRIVE_ROOT_FOLDER_ID: z.string().optional().default(""),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === "production") {

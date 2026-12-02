@@ -76,6 +76,26 @@ export function errorHandler(
     return;
   }
 
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "name" in err &&
+    (err as { name?: unknown }).name === "MulterError"
+  ) {
+    const code = (err as { code?: string }).code;
+    res.status(400).json({
+      error: {
+        code: code ?? "UPLOAD_ERROR",
+        message:
+          code === "LIMIT_FILE_SIZE"
+            ? "Uploaded file exceeds the maximum allowed size (50 MB)."
+            : "File upload failed.",
+        ...(requestId ? { requestId } : {}),
+      },
+    });
+    return;
+  }
+
   logger.error({ err, requestId }, "Unhandled server error");
 
   const message =
