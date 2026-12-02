@@ -48,9 +48,16 @@
 - [x] Interactive `MediaLibraryPage` with Drive status/setup checklist, upload, search, type filter, grid/list layout, and delete confirmation dialog
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test` (14 tests across 4 workspaces), `build`
 
+## Phase 5 — AI Studio: text generation
+
+- [x] Shared AI text generation schemas ([shared/src/schemas/ai.ts](shared/src/schemas/ai.ts))
+- [x] `AITextProvider` abstraction with `GeminiTextProvider` (`@google/genai` structured JSON output) and `OpenAiTextProvider`, plus truthfulness & brand voice prompt guardrails
+- [x] `AIJob` MongoDB model, workspace/user rate limiting (`aiRateLimiter`), and `/api/v1/workspaces/:workspaceId/ai/*` endpoints (`status`, `history`, `generate-text`)
+- [x] Wired `AiStudioPage` to live AI status, generation, editable draft output, generation history, and `Send to Composer`
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test` (18 tests across 4 workspaces), `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 5 — AI Studio: text generation
 - [ ] Phase 6 — AI image and video generation
 - [ ] Phase 7 — Post composer and content variants
 - [ ] Phase 8 — Social account OAuth and adapters

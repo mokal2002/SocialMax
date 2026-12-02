@@ -1,13 +1,18 @@
 import {
+  AiJobSummarySchema,
+  AiProviderStatusSchema,
   AuthSessionResponseSchema,
   DriveConnectionStatusSchema,
   HealthResponseSchema,
   MediaAssetSummarySchema,
   WorkspaceMemberSummarySchema,
   WorkspaceSummarySchema,
+  type AiJobSummary,
+  type AiProviderStatus,
   type AuthSessionResponse,
   type CreateWorkspaceInput,
   type DriveConnectionStatus,
+  type GenerateAiTextInput,
   type HealthResponse,
   type InviteMemberInput,
   type LoginInput,
@@ -247,4 +252,28 @@ export async function disconnectDriveApi(workspaceId: string): Promise<void> {
   await fetchJson(`/api/v1/workspaces/${workspaceId}/media/drive/disconnect`, {
     method: "POST",
   });
+}
+
+export async function fetchAiStatus(workspaceId: string): Promise<AiProviderStatus> {
+  const data = await fetchJson<{ status: unknown }>(`/api/v1/workspaces/${workspaceId}/ai/status`);
+  return AiProviderStatusSchema.parse(data.status);
+}
+
+export async function fetchAiHistory(workspaceId: string): Promise<AiJobSummary[]> {
+  const data = await fetchJson<{ jobs: unknown }>(`/api/v1/workspaces/${workspaceId}/ai/history`);
+  return z.array(AiJobSummarySchema).parse(data.jobs);
+}
+
+export async function generateAiTextApi(
+  workspaceId: string,
+  input: GenerateAiTextInput,
+): Promise<AiJobSummary> {
+  const data = await fetchJson<{ job: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/ai/generate-text`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  return AiJobSummarySchema.parse(data.job);
 }

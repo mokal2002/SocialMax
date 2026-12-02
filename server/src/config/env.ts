@@ -45,6 +45,11 @@ const envSchema = z
       .optional()
       .default("http://localhost:5000/api/v1/integrations/google-drive/callback"),
     GOOGLE_DRIVE_ROOT_FOLDER_ID: z.string().optional().default(""),
+    GEMINI_API_KEY: z.string().optional().default(""),
+    GEMINI_TEXT_MODEL: z.string().optional().default("gemini-3-flash-preview"),
+    OPENAI_API_KEY: z.string().optional().default(""),
+    OPENAI_TEXT_MODEL: z.string().optional().default("gpt-4o-mini"),
+    AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(25000),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === "production") {

@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestContextMiddleware } from "./middleware/requestContext.js";
+import { workspaceAiRouter } from "./modules/ai/ai.route.js";
 import { authRouter } from "./modules/auth/auth.route.js";
 import { healthRouter } from "./modules/health/health.route.js";
 import { googleDriveIntegrationRouter, workspaceMediaRouter } from "./modules/media/media.route.js";
@@ -52,6 +53,7 @@ export function createApp(): express.Express {
   apiV1.use("/auth", authRouter);
   apiV1.use("/workspaces", workspacesRouter);
   apiV1.use("/workspaces/:workspaceId/media", workspaceMediaRouter);
+  apiV1.use("/workspaces/:workspaceId/ai", workspaceAiRouter);
   apiV1.use("/integrations/google-drive", googleDriveIntegrationRouter);
 
   app.use("/api/v1", apiV1);
