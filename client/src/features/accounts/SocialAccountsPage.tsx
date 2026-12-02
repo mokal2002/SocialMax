@@ -2,9 +2,28 @@ import type { ProviderSetupStatus, SocialAccountSummary } from "@socialmax/share
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, KeyRound, Link2, Share2, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
-import { ModalDialog } from "../../components/ui/ModalDialog";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog";
+import { Skeleton } from "../../components/ui/skeleton";
 import {
   ApiClientError,
   createSocialConnectUrlApi,
@@ -41,7 +60,9 @@ export function SocialAccountsPage() {
       const authUrl = await createSocialConnectUrlApi(workspaceId, provider.provider);
       window.location.assign(authUrl);
     } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to start OAuth flow.");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to start OAuth flow.";
+      setErrorMsg(msg);
+      toast.error(msg);
     }
   };
 
@@ -50,10 +71,13 @@ export function SocialAccountsPage() {
     setErrorMsg(null);
     try {
       await disconnectSocialAccountApi(workspaceId, accountToDisconnect.id);
+      toast.success(`Disconnected ${accountToDisconnect.displayName}.`);
       setAccountToDisconnect(null);
       await queryClient.invalidateQueries({ queryKey: ["social-accounts", workspaceId] });
     } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to disconnect account.");
+      const msg = err instanceof ApiClientError ? err.message : "Failed to disconnect account.";
+      setErrorMsg(msg);
+      toast.error(msg);
     }
   };
 
@@ -62,19 +86,25 @@ export function SocialAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Social Accounts
-        </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Official OAuth 2.0 connections and per-account capability registry. Tokens stay encrypted
-          on the server.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Social Accounts</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Connect channels via OAuth 2.0. Credentials stay encrypted on the server.
+          </p>
+        </div>
+        {canManage ? (
+          <Button asChild variant="outline" size="sm">
+            <Link to="/settings">
+              <KeyRound />
+              <span>Configure App Keys</span>
+            </Link>
+          </Button>
+        ) : null}
       </div>
 
       <DemoBanner
-        title="OAuth Credentials & App Review"
-        description="Only configured and approved providers can connect live accounts. Toggle Demo Preview to inspect sample connected cards."
+        description="Only configured providers can connect live accounts. Toggle Demo Preview to inspect sample connected cards."
         showDemo={showDemo}
         onToggleDemo={() => setShowDemo((prev) => !prev)}
       />
@@ -82,7 +112,7 @@ export function SocialAccountsPage() {
       {errorMsg ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+          className="flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
@@ -91,157 +121,173 @@ export function SocialAccountsPage() {
 
       {connectedAccounts.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Connected Workspace Accounts
-          </h2>
+          <h2 className="text-base font-semibold">Connected Channels</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {connectedAccounts.map((acc) => (
-              <div
-                key={acc.id}
-                className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs dark:border-emerald-900/50 dark:bg-slate-900"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900 dark:text-white">
-                      {acc.displayName}
-                    </span>
-                    <StatusBadge tone="success">{acc.connectionStatus}</StatusBadge>
+              <Card key={acc.id} className="border-emerald-500/30">
+                <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CardTitle className="truncate">{acc.displayName}</CardTitle>
+                      <Badge variant="success">{acc.connectionStatus}</Badge>
+                    </div>
+                    <CardDescription className="mt-1">
+                      {acc.accountType} {acc.username ? `· @${acc.username}` : ""}
+                    </CardDescription>
                   </div>
-                  <div className="mt-1 text-xs text-slate-500">
-                    {acc.accountType} {acc.username ? `• @${acc.username}` : ""}
-                  </div>
-                </div>
-                {canManage ? (
-                  <button
-                    type="button"
-                    onClick={() => setAccountToDisconnect(acc)}
-                    aria-label={`Disconnect ${acc.displayName}`}
-                    className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 dark:text-rose-400"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
+                  {canManage ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setAccountToDisconnect(acc)}
+                      aria-label={`Disconnect ${acc.displayName}`}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </CardHeader>
+              </Card>
             ))}
           </div>
         </section>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {providers.map((provider) => {
-          const isDemoSample =
-            showDemo && ["instagram", "linkedin", "youtube"].includes(provider.provider);
-
-          return (
-            <article
-              key={provider.provider}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                      <Share2 className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                        {provider.name}
-                      </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {provider.oauthSupported ? "OAuth 2.0 Ready" : "Adapter Pending"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {isDemoSample ? (
-                    <StatusBadge tone="indigo">DEMO SAMPLE</StatusBadge>
-                  ) : provider.configured ? (
-                    <StatusBadge tone="success">Configured</StatusBadge>
-                  ) : (
-                    <StatusBadge tone="warning">Setup Required</StatusBadge>
-                  )}
-                </div>
-
-                <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">{provider.notes}</p>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProvider(provider)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300"
-                >
-                  <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                  Setup Checklist
-                </button>
-
-                {canManage && provider.oauthSupported ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleConnect(provider)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-                  >
-                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    {provider.configured ? "Connect" : "Configure"}
-                  </button>
-                ) : null}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      <ModalDialog
-        open={Boolean(selectedProvider)}
-        onClose={() => setSelectedProvider(null)}
-        title={`${selectedProvider?.name ?? ""} Setup Checklist`}
-        description="Configure these server-side environment variables and review requirements."
-      >
-        {selectedProvider ? (
-          <div className="space-y-4 text-sm">
-            <p className="text-slate-600 dark:text-slate-300">{selectedProvider.notes}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {selectedProvider.requiredEnv.map((envVar) => (
-                <code
-                  key={envVar}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
-                >
-                  {envVar}
-                </code>
-              ))}
-            </div>
-            <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Tokens are encrypted with AES-256-GCM and never sent to the browser.</span>
-            </div>
-          </div>
-        ) : null}
-      </ModalDialog>
-
-      <ModalDialog
-        open={Boolean(accountToDisconnect)}
-        onClose={() => setAccountToDisconnect(null)}
-        title="Disconnect Social Account?"
-        description={`Remove "${accountToDisconnect?.displayName ?? ""}" and delete its encrypted OAuth credentials?`}
-      >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setAccountToDisconnect(null)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void confirmDisconnect()}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
-          >
-            Disconnect
-          </button>
+      {accountsQuery.isLoading ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-4 w-48" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-10 w-full" />
+              </CardContent>
+            </Card>
+          ))}
         </div>
-      </ModalDialog>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {providers.map((provider) => {
+            const isDemoSample =
+              showDemo && ["instagram", "linkedin", "youtube"].includes(provider.provider);
+
+            return (
+              <Card key={provider.provider} className="flex flex-col justify-between">
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                        <Share2 className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <CardTitle>{provider.name}</CardTitle>
+                        <CardDescription className="mt-0.5 text-xs">
+                          {provider.oauthSupported ? "OAuth 2.0 Ready" : "Adapter Pending"}
+                        </CardDescription>
+                      </div>
+                    </div>
+
+                    {isDemoSample ? (
+                      <Badge variant="accent">Demo</Badge>
+                    ) : provider.configured ? (
+                      <Badge variant="success">Configured</Badge>
+                    ) : (
+                      <Badge variant="warning">Setup Required</Badge>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{provider.notes}</p>
+                </CardContent>
+                <CardFooter className="justify-between border-t pt-4">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedProvider(provider)}
+                  >
+                    <KeyRound />
+                    <span>Setup Checklist</span>
+                  </Button>
+
+                  {canManage && provider.oauthSupported ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={provider.configured ? "default" : "outline"}
+                      onClick={() => void handleConnect(provider)}
+                    >
+                      <Link2 />
+                      <span>{provider.configured ? "Connect" : "Configure"}</span>
+                    </Button>
+                  ) : null}
+                </CardFooter>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog
+        open={Boolean(selectedProvider)}
+        onOpenChange={(open) => (!open ? setSelectedProvider(null) : undefined)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedProvider?.name ?? ""} Setup Checklist</DialogTitle>
+            <DialogDescription>
+              Add these OAuth credentials in Workspace Settings or server environment variables.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedProvider ? (
+            <div className="space-y-4 text-sm">
+              <p className="text-muted-foreground">{selectedProvider.notes}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedProvider.requiredEnv.map((envVar) => (
+                  <code key={envVar} className="rounded-md border bg-muted px-2 py-1 text-xs">
+                    {envVar}
+                  </code>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Tokens are encrypted with AES-256-GCM and never exposed to the browser.</span>
+              </div>
+              <DialogFooter>
+                <Button asChild size="sm" onClick={() => setSelectedProvider(null)}>
+                  <Link to="/settings">Open Settings</Link>
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(accountToDisconnect)}
+        onOpenChange={(open) => (!open ? setAccountToDisconnect(null) : undefined)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Disconnect Social Account?</DialogTitle>
+            <DialogDescription>
+              Remove &ldquo;{accountToDisconnect?.displayName ?? ""}&rdquo; and delete its encrypted
+              OAuth credentials?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setAccountToDisconnect(null)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => void confirmDisconnect()}>
+              Disconnect
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

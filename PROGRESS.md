@@ -122,3 +122,11 @@
 - [x] Production container Dockerfiles ([Dockerfile.server](Dockerfile.server), [Dockerfile.worker](Dockerfile.worker)) and deployment guide ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
 - [x] Security & deletion integration tests ([deletion.test.ts](server/src/modules/workspaces/deletion.test.ts))
 - [x] Final verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
+## UI Redesign — shadcn/ui, Light/Dark/System Themes & Responsive Layout
+
+- [x] Installed shadcn/ui primitives (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Label`, `Select`, `Dialog`, `Sheet`, `DropdownMenu`, `Tabs`, `Tooltip`, `Table`, `Avatar`, `Skeleton`, `Separator`, `sonner` Toaster) with Tailwind CSS v4 purple brand tokens in [client/src/styles/index.css](client/src/styles/index.css)
+- [x] Added Light, Dark, and System theme support with zero-flash pre-render script in [client/index.html](client/index.html) and [client/src/hooks/useTheme.ts](client/src/hooks/useTheme.ts)
+- [x] Redesigned [AppShell.tsx](client/src/components/layout/AppShell.tsx), collapsible desktop [Sidebar.tsx](client/src/components/layout/Sidebar.tsx) (mobile `Sheet`), and [TopBar.tsx](client/src/components/layout/TopBar.tsx) (workspace switcher, theme menu, notifications, account menu, diagnostics dialog)
+- [x] Removed temporary phase/build-progress labels from user-facing UI while preserving `DemoBanner` and genuine infrastructure diagnostics
+- [x] Migrated all pages: Auth, Overview, Social Accounts, Composer, AI Studio, Calendar, Media Library, Unified Inbox, Analytics, Automations, and Settings

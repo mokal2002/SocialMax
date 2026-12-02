@@ -1,10 +1,28 @@
 import type { AutomationSummary } from "@socialmax/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Pause, Play, Plus, ShieldCheck, Trash2, Zap } from "lucide-react";
+import { Pause, Play, Plus, ShieldCheck, Trash2, Zap } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { ModalDialog } from "../../components/ui/ModalDialog";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import { Input } from "../../components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
 import {
   ApiClientError,
   createAutomationApi,
@@ -30,7 +48,6 @@ export function AutomationsPage() {
   const [approvalMode, setApprovalMode] = useState<"approval_required" | "auto_publish">(
     "approval_required",
   );
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [ruleToDelete, setRuleToDelete] = useState<AutomationSummary | null>(null);
 
   const automationsQuery = useQuery({
@@ -42,7 +59,6 @@ export function AutomationsPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!workspaceId) return;
-    setErrorMsg(null);
     try {
       await createAutomationApi(workspaceId, {
         name,
@@ -59,32 +75,33 @@ export function AutomationsPage() {
       setName("");
       setTopic("");
       setApprovalMode("approval_required");
+      toast.success("Automation rule created.");
       await queryClient.invalidateQueries({ queryKey: ["workspace-automations", workspaceId] });
     } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to create automation.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to create automation.");
     }
   };
 
   const handleToggle = async (rule: AutomationSummary) => {
     if (!workspaceId) return;
-    setErrorMsg(null);
     try {
       await toggleAutomationApi(workspaceId, rule.id, !rule.enabled);
+      toast.success(rule.enabled ? "Automation paused." : "Automation resumed.");
       await queryClient.invalidateQueries({ queryKey: ["workspace-automations", workspaceId] });
     } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to update automation.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to update automation.");
     }
   };
 
   const handleRunNow = async (rule: AutomationSummary) => {
     if (!workspaceId) return;
-    setErrorMsg(null);
     try {
       await runAutomationNowApi(workspaceId, rule.id);
+      toast.success(`Triggered "${rule.name}".`);
       await queryClient.invalidateQueries({ queryKey: ["workspace-automations", workspaceId] });
       await queryClient.invalidateQueries({ queryKey: ["workspace-posts", workspaceId] });
     } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to run automation.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to run automation.");
     }
   };
 
@@ -92,10 +109,11 @@ export function AutomationsPage() {
     if (!workspaceId || !ruleToDelete) return;
     try {
       await deleteAutomationApi(workspaceId, ruleToDelete.id);
+      toast.success(`Deleted "${ruleToDelete.name}".`);
       setRuleToDelete(null);
       await queryClient.invalidateQueries({ queryKey: ["workspace-automations", workspaceId] });
     } catch (err) {
-      setErrorMsg(err instanceof ApiClientError ? err.message : "Failed to delete automation.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to delete automation.");
     }
   };
 
@@ -105,190 +123,164 @@ export function AutomationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Automations
-        </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Rule-based content workflows. Human approval is ON by default; auto-publish requires Owner
-          or Admin role.
+        <h1 className="text-2xl font-semibold tracking-tight">Automations</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Rule-based content workflows with human approval enabled by default.
         </p>
       </div>
 
-      {errorMsg ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{errorMsg}</span>
-        </div>
-      ) : null}
-
       {canEdit ? (
-        <form
-          onSubmit={handleCreate}
-          className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900"
-        >
-          <input
-            type="text"
-            required
-            placeholder="Rule name (e.g. Weekly Tips)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Topic / content plan..."
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm lg:col-span-2 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-          />
-          <div className="flex gap-2">
-            <select
-              aria-label="Approval mode"
-              value={approvalMode}
-              onChange={(e) =>
-                setApprovalMode(e.target.value as "approval_required" | "auto_publish")
-              }
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            >
-              <option value="approval_required">Approval Required</option>
-              {canAdmin ? <option value="auto_publish">Auto-Publish</option> : null}
-            </select>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Create
-            </button>
-          </div>
-        </form>
+        <Card>
+          <CardContent className="p-5">
+            <form onSubmit={handleCreate} className="grid gap-3 lg:grid-cols-4">
+              <Input
+                type="text"
+                required
+                placeholder="Rule name (e.g. Weekly Tips)"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+              <Input
+                type="text"
+                required
+                placeholder="Topic / content plan..."
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                className="lg:col-span-2"
+              />
+              <div className="flex gap-2">
+                <Select
+                  value={approvalMode}
+                  onValueChange={(v) => setApprovalMode(v as "approval_required" | "auto_publish")}
+                >
+                  <SelectTrigger aria-label="Approval mode" className="flex-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="approval_required">Approval Required</SelectItem>
+                    {canAdmin ? <SelectItem value="auto_publish">Auto-Publish</SelectItem> : null}
+                  </SelectContent>
+                </Select>
+                <Button type="submit" size="sm" className="h-9">
+                  <Plus />
+                  <span>Create</span>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       ) : null}
 
       {rules.length === 0 ? (
         <EmptyState
-          icon={Zap}
+          icon={<Zap className="h-5 w-5" />}
           title="No automation rules yet"
           description="Create a recurring content rule above to generate drafts for approval."
         />
       ) : (
         <div className="space-y-3">
           {rules.map((rule) => (
-            <div
-              key={rule.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-slate-900 dark:text-white">{rule.name}</span>
-                  <StatusBadge tone={rule.enabled ? "success" : "warning"}>
-                    {rule.enabled ? "Active" : "Paused"}
-                  </StatusBadge>
-                  <StatusBadge tone="indigo">
-                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                    {rule.approvalMode}
-                  </StatusBadge>
+            <Card key={rule.id}>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold">{rule.name}</span>
+                    <Badge variant={rule.enabled ? "success" : "warning"}>
+                      {rule.enabled ? "Active" : "Paused"}
+                    </Badge>
+                    <Badge variant="accent">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      {rule.approvalMode}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Topic: {rule.topic} · Quiet hours: {rule.quietHoursStart}–{rule.quietHoursEnd} (
+                    {rule.timezone})
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Topic: {rule.topic} • Quiet hours: {rule.quietHoursStart}–{rule.quietHoursEnd} (
-                  {rule.timezone})
-                </p>
-              </div>
 
-              {canEdit ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleToggle(rule)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
-                  >
-                    {rule.enabled ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" /> Pause
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" /> Resume
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleRunNow(rule)}
-                    className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-                  >
-                    Run Now
-                  </button>
-                  {canAdmin ? (
-                    <button
+                {canEdit ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
                       type="button"
-                      onClick={() => setRuleToDelete(rule)}
-                      aria-label={`Delete ${rule.name}`}
-                      className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 dark:text-rose-400"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void handleToggle(rule)}
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
+                      {rule.enabled ? (
+                        <>
+                          <Pause /> <span>Pause</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play /> <span>Resume</span>
+                        </>
+                      )}
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => void handleRunNow(rule)}>
+                      Run Now
+                    </Button>
+                    {canAdmin ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setRuleToDelete(rule)}
+                        aria-label={`Delete ${rule.name}`}
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          Auditable Run History
-        </h2>
-        <div className="mt-4 space-y-2 text-xs">
+      <Card>
+        <CardHeader>
+          <CardTitle>Auditable Run History</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-xs">
           {runs.map((run) => (
             <div
               key={run.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/50"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2.5"
             >
-              <div>
-                <span className="font-medium text-slate-900 dark:text-white">
-                  {run.logs.join(" ")}
-                </span>
-              </div>
-              <StatusBadge tone={run.status === "completed" ? "success" : "warning"}>
+              <span className="font-medium">{run.logs.join(" ")}</span>
+              <Badge variant={run.status === "completed" ? "success" : "warning"}>
                 {run.status}
-              </StatusBadge>
+              </Badge>
             </div>
           ))}
           {runs.length === 0 ? (
-            <p className="text-slate-500">No automation runs recorded yet.</p>
+            <p className="text-muted-foreground">No automation runs recorded yet.</p>
           ) : null}
-        </div>
-      </section>
+        </CardContent>
+      </Card>
 
-      <ModalDialog
+      <Dialog
         open={Boolean(ruleToDelete)}
-        onClose={() => setRuleToDelete(null)}
-        title="Delete Automation Rule?"
-        description={`Delete "${ruleToDelete?.name ?? ""}"?`}
+        onOpenChange={(open) => (!open ? setRuleToDelete(null) : undefined)}
       >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setRuleToDelete(null)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void confirmDelete()}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
-          >
-            Delete Rule
-          </button>
-        </div>
-      </ModalDialog>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Automation Rule?</DialogTitle>
+            <DialogDescription>Delete &ldquo;{ruleToDelete?.name ?? ""}&rdquo;?</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setRuleToDelete(null)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => void confirmDelete()}>
+              Delete Rule
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

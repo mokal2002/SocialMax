@@ -7,11 +7,46 @@ import {
   type WorkspaceMemberSummary,
 } from "@socialmax/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, CheckCircle2, Shield, Trash2, UserPlus } from "lucide-react";
+import { Shield, Trash2, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ModalDialog } from "../../components/ui/ModalDialog";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import { toast } from "sonner";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+import { Skeleton } from "../../components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
+import { Textarea } from "../../components/ui/textarea";
 import {
   ApiClientError,
   deleteWorkspaceApi,
@@ -31,8 +66,6 @@ export function SettingsPage() {
   const workspaceId = activeWorkspace?.id;
   const canManage = activeWorkspace?.role === "owner" || activeWorkspace?.role === "admin";
 
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<WorkspaceMemberSummary | null>(null);
   const [deleteWorkspaceModalOpen, setDeleteWorkspaceModalOpen] = useState(false);
 
@@ -76,66 +109,60 @@ export function SettingsPage() {
 
   if (!activeWorkspace || !workspaceId) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-        Select or create a workspace to manage settings.
-      </div>
+      <Card>
+        <CardContent className="p-6 text-sm text-muted-foreground">
+          Select or create a workspace to manage settings.
+        </CardContent>
+      </Card>
     );
   }
 
   const onSaveWorkspace = async (values: UpdateWorkspaceInput) => {
-    setSaveMessage(null);
-    setErrorMessage(null);
     try {
       await updateWorkspaceApi(workspaceId, values);
       await refreshSession();
       await queryClient.invalidateQueries({ queryKey: ["workspace-audit-logs", workspaceId] });
-      setSaveMessage("Workspace settings updated.");
+      toast.success("Workspace settings updated.");
     } catch (err) {
-      setErrorMessage(
+      toast.error(
         err instanceof ApiClientError ? err.message : "Failed to update workspace settings.",
       );
     }
   };
 
   const onInviteMember = async (values: InviteMemberInput) => {
-    setSaveMessage(null);
-    setErrorMessage(null);
     try {
       await inviteWorkspaceMemberApi(workspaceId, values);
       inviteForm.reset({ email: "", role: "editor" });
       await queryClient.invalidateQueries({ queryKey: ["workspace-members", workspaceId] });
       await queryClient.invalidateQueries({ queryKey: ["workspace-audit-logs", workspaceId] });
-      setSaveMessage("Member added to workspace.");
+      toast.success("Member added to workspace.");
     } catch (err) {
-      setErrorMessage(err instanceof ApiClientError ? err.message : "Failed to invite member.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to invite member.");
     }
   };
 
   const handleRoleChange = async (memberId: string, role: "admin" | "editor" | "viewer") => {
-    setSaveMessage(null);
-    setErrorMessage(null);
     try {
       await updateWorkspaceMemberRoleApi(workspaceId, memberId, { role });
       await queryClient.invalidateQueries({ queryKey: ["workspace-members", workspaceId] });
       await queryClient.invalidateQueries({ queryKey: ["workspace-audit-logs", workspaceId] });
-      setSaveMessage("Member role updated.");
+      toast.success("Member role updated.");
     } catch (err) {
-      setErrorMessage(err instanceof ApiClientError ? err.message : "Failed to update role.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to update role.");
     }
   };
 
   const confirmRemoveMember = async () => {
     if (!memberToRemove) return;
-    setSaveMessage(null);
-    setErrorMessage(null);
     try {
       await removeWorkspaceMemberApi(workspaceId, memberToRemove.id);
       setMemberToRemove(null);
       await queryClient.invalidateQueries({ queryKey: ["workspace-members", workspaceId] });
       await queryClient.invalidateQueries({ queryKey: ["workspace-audit-logs", workspaceId] });
-      setSaveMessage("Member removed from workspace.");
+      toast.success("Member removed from workspace.");
     } catch (err) {
-      setErrorMessage(err instanceof ApiClientError ? err.message : "Failed to remove member.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to remove member.");
     }
   };
 
@@ -144,338 +171,298 @@ export function SettingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              Workspace Settings
-            </h1>
-            <StatusBadge tone="indigo">{activeWorkspace.role}</StatusBadge>
+            <h1 className="text-2xl font-semibold tracking-tight">Workspace Settings</h1>
+            <Badge variant="accent" className="capitalize">
+              {activeWorkspace.role}
+            </Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Manage workspace profile, brand voice guidelines, team roles, and audit logs.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage workspace profile, brand voice guidelines, API credentials, team roles, and audit
+            logs.
           </p>
         </div>
       </div>
-
-      {saveMessage ? (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{saveMessage}</span>
-        </div>
-      ) : null}
-
-      {errorMessage ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Workspace & Brand Voice
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {canManage
-              ? "Changes apply across this workspace and guide AI Studio outputs."
-              : "Only Owners and Admins can modify workspace settings."}
-          </p>
-
-          <form onSubmit={workspaceForm.handleSubmit(onSaveWorkspace)} className="mt-4 space-y-4">
-            <div>
-              <label
-                htmlFor="ws-name"
-                className="block text-xs font-medium text-slate-600 dark:text-slate-300"
-              >
-                Workspace Name
-              </label>
-              <input
-                id="ws-name"
-                type="text"
-                disabled={!canManage}
-                {...workspaceForm.register("name")}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="ws-timezone"
-                className="block text-xs font-medium text-slate-600 dark:text-slate-300"
-              >
-                Timezone (IANA)
-              </label>
-              <input
-                id="ws-timezone"
-                type="text"
-                disabled={!canManage}
-                {...workspaceForm.register("timezone")}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                placeholder="UTC or America/New_York"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="ws-voice"
-                className="block text-xs font-medium text-slate-600 dark:text-slate-300"
-              >
-                Brand Voice
-              </label>
-              <input
-                id="ws-voice"
-                type="text"
-                disabled={!canManage}
-                {...workspaceForm.register("brandVoice")}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                placeholder="e.g. Clear, authoritative, approachable"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="ws-guidelines"
-                className="block text-xs font-medium text-slate-600 dark:text-slate-300"
-              >
-                Content Guidelines
-              </label>
-              <textarea
-                id="ws-guidelines"
-                rows={3}
-                disabled={!canManage}
-                {...workspaceForm.register("brandGuidelines")}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                placeholder="Topics to avoid, formatting conventions, CTA style..."
-              />
-            </div>
-
-            {canManage ? (
-              <button
-                type="submit"
-                disabled={workspaceForm.formState.isSubmitting}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-              >
-                {workspaceForm.formState.isSubmitting ? "Saving..." : "Save Workspace"}
-              </button>
-            ) : null}
-          </form>
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Team Members & Roles
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Role-based access control enforced on every server endpoint.
-          </p>
-
-          {canManage ? (
-            <form
-              onSubmit={inviteForm.handleSubmit(onInviteMember)}
-              className="mt-4 flex flex-col gap-2 sm:flex-row"
-            >
-              <input
-                type="email"
-                placeholder="teammate@company.com"
-                {...inviteForm.register("email")}
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-              <select
-                aria-label="Member role"
-                {...inviteForm.register("role")}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              >
-                <option value="admin">Admin</option>
-                <option value="editor">Editor</option>
-                <option value="viewer">Viewer</option>
-              </select>
-              <button
-                type="submit"
-                disabled={inviteForm.formState.isSubmitting}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-              >
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
-                Add
-              </button>
-            </form>
-          ) : null}
-
-          <div className="mt-4 space-y-2.5">
-            {membersQuery.isLoading ? (
-              <p className="text-sm text-slate-500">Loading members...</p>
-            ) : (
-              (membersQuery.data ?? []).map((member) => (
-                <div
-                  key={member.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-800"
-                >
-                  <div>
-                    <div className="font-medium text-slate-900 dark:text-white">{member.name}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{member.email}</div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {member.role === "owner" || !canManage ? (
-                      <StatusBadge tone="neutral">{member.role}</StatusBadge>
-                    ) : (
-                      <>
-                        <select
-                          aria-label={`Role for ${member.name}`}
-                          value={member.role}
-                          onChange={(e) =>
-                            void handleRoleChange(
-                              member.id,
-                              e.target.value as "admin" | "editor" | "viewer",
-                            )
-                          }
-                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        >
-                          <option value="admin">admin</option>
-                          <option value="editor">editor</option>
-                          <option value="viewer">viewer</option>
-                        </select>
-                        <button
-                          type="button"
-                          onClick={() => setMemberToRemove(member)}
-                          aria-label={`Remove ${member.name}`}
-                          className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
-
-      {canManage ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Workspace Audit Log
-            </h2>
-          </div>
-          <div className="mt-4 space-y-2 text-xs">
-            {(auditLogsQuery.data ?? []).map((log) => (
-              <div
-                key={log.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/50"
-              >
-                <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
-                  {log.action}
-                </span>
-                <span className="text-slate-500 dark:text-slate-400">
-                  {new Date(log.createdAt).toLocaleString()}
-                </span>
+        <Card>
+          <CardHeader>
+            <CardTitle>Workspace & Brand Voice</CardTitle>
+            <CardDescription>
+              {canManage
+                ? "Changes apply across this workspace and guide AI Studio outputs."
+                : "Only Owners and Admins can modify workspace settings."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={workspaceForm.handleSubmit(onSaveWorkspace)} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="ws-name">Workspace Name</Label>
+                <Input id="ws-name" disabled={!canManage} {...workspaceForm.register("name")} />
               </div>
-            ))}
-            {auditLogsQuery.data?.length === 0 ? (
-              <p className="text-slate-500">No audit events recorded yet.</p>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
 
-      <ModalDialog
-        open={Boolean(memberToRemove)}
-        onClose={() => setMemberToRemove(null)}
-        title="Remove Workspace Member?"
-        description={`Are you sure you want to remove ${memberToRemove?.name ?? ""} from ${activeWorkspace.name}?`}
-      >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setMemberToRemove(null)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void confirmRemoveMember()}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
-          >
-            Remove Member
-          </button>
-        </div>
-      </ModalDialog>
+              <div className="space-y-1.5">
+                <Label htmlFor="ws-timezone">Timezone (IANA)</Label>
+                <Input
+                  id="ws-timezone"
+                  disabled={!canManage}
+                  placeholder="UTC or America/New_York"
+                  {...workspaceForm.register("timezone")}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ws-voice">Brand Voice</Label>
+                <Input
+                  id="ws-voice"
+                  disabled={!canManage}
+                  placeholder="e.g. Clear, authoritative, approachable"
+                  {...workspaceForm.register("brandVoice")}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ws-guidelines">Content Guidelines</Label>
+                <Textarea
+                  id="ws-guidelines"
+                  rows={3}
+                  disabled={!canManage}
+                  placeholder="Topics to avoid, formatting conventions, CTA style..."
+                  {...workspaceForm.register("brandGuidelines")}
+                />
+              </div>
+
+              {canManage ? (
+                <Button type="submit" disabled={workspaceForm.formState.isSubmitting}>
+                  {workspaceForm.formState.isSubmitting ? "Saving..." : "Save Workspace"}
+                </Button>
+              ) : null}
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Team Members & Roles</CardTitle>
+            <CardDescription>
+              Role-based access control enforced on every server endpoint.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {canManage ? (
+              <form
+                onSubmit={inviteForm.handleSubmit(onInviteMember)}
+                className="flex flex-col gap-2 sm:flex-row"
+              >
+                <Input
+                  type="email"
+                  placeholder="teammate@company.com"
+                  className="flex-1"
+                  {...inviteForm.register("email")}
+                />
+                <Select
+                  value={inviteForm.watch("role")}
+                  onValueChange={(v) =>
+                    inviteForm.setValue("role", v as "admin" | "editor" | "viewer")
+                  }
+                >
+                  <SelectTrigger aria-label="Member role" className="w-full sm:w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="editor">Editor</SelectItem>
+                    <SelectItem value="viewer">Viewer</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button type="submit" disabled={inviteForm.formState.isSubmitting}>
+                  <UserPlus />
+                  <span>Add</span>
+                </Button>
+              </form>
+            ) : null}
+
+            <div className="space-y-2.5">
+              {membersQuery.isLoading ? (
+                <Skeleton className="h-14 w-full" />
+              ) : (
+                (membersQuery.data ?? []).map((member) => (
+                  <div
+                    key={member.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                  >
+                    <div>
+                      <div className="font-medium">{member.name}</div>
+                      <div className="text-xs text-muted-foreground">{member.email}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {member.role === "owner" || !canManage ? (
+                        <Badge variant="secondary" className="capitalize">
+                          {member.role}
+                        </Badge>
+                      ) : (
+                        <>
+                          <Select
+                            value={member.role}
+                            onValueChange={(v) =>
+                              void handleRoleChange(member.id, v as "admin" | "editor" | "viewer")
+                            }
+                          >
+                            <SelectTrigger
+                              aria-label={`Role for ${member.name}`}
+                              className="h-8 w-28 text-xs"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="admin">admin</SelectItem>
+                              <SelectItem value="editor">editor</SelectItem>
+                              <SelectItem value="viewer">viewer</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setMemberToRemove(member)}
+                            aria-label={`Remove ${member.name}`}
+                            className="h-8 w-8 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <IntegrationsConfigSection
         workspaceId={workspaceId}
         canManage={canManage}
-        onSuccess={(msg) => {
-          setErrorMessage(null);
-          setSaveMessage(msg);
-        }}
-        onError={(msg) => {
-          setSaveMessage(null);
-          setErrorMessage(msg);
-        }}
+        onSuccess={(msg) => toast.success(msg)}
+        onError={(msg) => toast.error(msg)}
       />
 
-      {activeWorkspace.role === "owner" ? (
-        <section className="rounded-2xl border border-rose-200 bg-rose-50/40 p-6 dark:border-rose-900/60 dark:bg-rose-950/20">
-          <h2 className="text-base font-semibold text-rose-900 dark:text-rose-200">
-            Privacy & Data Deletion
-          </h2>
-          <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">
-            Permanently delete this workspace and all associated posts, media metadata, encrypted
-            credentials, AI jobs, automations, and audit logs.
-          </p>
-          <button
-            type="button"
-            onClick={() => setDeleteWorkspaceModalOpen(true)}
-            className="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700"
-          >
-            Delete Workspace & All Data
-          </button>
-        </section>
+      {canManage ? (
+        <Card>
+          <CardHeader className="flex flex-row items-center gap-2 space-y-0">
+            <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
+            <CardTitle>Workspace Audit Log</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {(auditLogsQuery.data ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">No audit events recorded yet.</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Action</TableHead>
+                    <TableHead className="text-right">Timestamp</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(auditLogsQuery.data ?? []).map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="font-mono text-xs font-medium">{log.action}</TableCell>
+                      <TableCell className="text-right text-xs text-muted-foreground">
+                        {new Date(log.createdAt).toLocaleString()}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       ) : null}
 
-      <ModalDialog
-        open={deleteWorkspaceModalOpen}
-        onClose={() => setDeleteWorkspaceModalOpen(false)}
-        title="Permanently Delete Workspace?"
-        description={`This will permanently delete "${activeWorkspace.name}" and all its data. This action cannot be undone.`}
+      {activeWorkspace.role === "owner" ? (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardHeader>
+            <CardTitle className="text-destructive">Privacy & Data Deletion</CardTitle>
+            <CardDescription>
+              Permanently delete this workspace and all associated posts, media metadata, encrypted
+              credentials, AI jobs, automations, and audit logs.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => setDeleteWorkspaceModalOpen(true)}
+            >
+              Delete Workspace & All Data
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Dialog
+        open={Boolean(memberToRemove)}
+        onOpenChange={(open) => (!open ? setMemberToRemove(null) : undefined)}
       >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setDeleteWorkspaceModalOpen(false)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await deleteWorkspaceApi(workspaceId);
-                setDeleteWorkspaceModalOpen(false);
-                await refreshSession();
-              } catch (err) {
-                setErrorMessage(
-                  err instanceof ApiClientError ? err.message : "Failed to delete workspace.",
-                );
-              }
-            }}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
-          >
-            Permanently Delete
-          </button>
-        </div>
-      </ModalDialog>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove Workspace Member?</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to remove {memberToRemove?.name ?? ""} from{" "}
+              {activeWorkspace.name}?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setMemberToRemove(null)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => void confirmRemoveMember()}>
+              Remove Member
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteWorkspaceModalOpen} onOpenChange={setDeleteWorkspaceModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Permanently Delete Workspace?</DialogTitle>
+            <DialogDescription>
+              This will permanently delete &ldquo;{activeWorkspace.name}&rdquo; and all its data.
+              This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteWorkspaceModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={async () => {
+                try {
+                  await deleteWorkspaceApi(workspaceId);
+                  setDeleteWorkspaceModalOpen(false);
+                  toast.success("Workspace deleted.");
+                  await refreshSession();
+                } catch (err) {
+                  toast.error(
+                    err instanceof ApiClientError ? err.message : "Failed to delete workspace.",
+                  );
+                }
+              }}
+            >
+              Permanently Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

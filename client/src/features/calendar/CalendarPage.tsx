@@ -2,8 +2,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, PenSquare } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { Card, CardContent } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { fetchCalendarPosts, rescheduleCalendarPostApi } from "../../lib/api";
 import { useAuth } from "../auth/useAuth";
 
@@ -29,7 +40,6 @@ export function CalendarPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [providerFilter, setProviderFilter] = useState<string>("all");
   const [draggedPostId, setDraggedPostId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   const calendarQuery = useQuery({
     queryKey: ["calendar-posts", workspaceId, statusFilter, providerFilter],
@@ -66,7 +76,7 @@ export function CalendarPage() {
     const nextIso = `${isoDate}T10:00:00.000Z`;
     await rescheduleCalendarPostApi(workspaceId, draggedPostId, nextIso);
     setDraggedPostId(null);
-    setFeedback(`Rescheduled post to ${isoDate} (10:00 UTC)`);
+    toast.success(`Rescheduled post to ${isoDate} (10:00 UTC).`);
     await queryClient.invalidateQueries({ queryKey: ["calendar-posts", workspaceId] });
   };
 
@@ -77,126 +87,97 @@ export function CalendarPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              Content Calendar
-            </h1>
-            <StatusBadge tone="neutral">Timezone: {timezone}</StatusBadge>
+            <h1 className="text-2xl font-semibold tracking-tight">Content Calendar</h1>
+            <Badge variant="secondary">Timezone: {timezone}</Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Stored in UTC, displayed in your workspace timezone. Drag posts between days in
-            Week/Month view to reschedule.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Drag posts between days in Week or Month view to reschedule.
           </p>
         </div>
 
-        <Link
-          to="/composer"
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
-          <PenSquare className="h-4 w-4" aria-hidden="true" />
-          New Post
-        </Link>
+        <Button asChild size="sm" className="self-start">
+          <Link to="/composer">
+            <PenSquare />
+            <span>New Post</span>
+          </Link>
+        </Button>
       </div>
 
-      {feedback ? (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
-        >
-          {feedback}
-        </div>
-      ) : null}
-
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-          {(["month", "week", "list"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => setView(mode)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize ${
-                view === mode
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
+        <Tabs value={view} onValueChange={(v) => setView(v as "month" | "week" | "list")}>
+          <TabsList>
+            <TabsTrigger value="month">Month</TabsTrigger>
+            <TabsTrigger value="week">Week</TabsTrigger>
+            <TabsTrigger value="list">List</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         <div className="flex flex-wrap gap-2">
-          <select
-            aria-label="Filter by post status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-          >
-            <option value="all">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="awaiting_approval">Awaiting approval</option>
-            <option value="approved">Approved</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="published">Published</option>
-          </select>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger aria-label="Filter by post status" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="awaiting_approval">Awaiting approval</SelectItem>
+              <SelectItem value="approved">Approved</SelectItem>
+              <SelectItem value="scheduled">Scheduled</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <select
-            aria-label="Filter by platform"
-            value={providerFilter}
-            onChange={(e) => setProviderFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-          >
-            <option value="all">All platforms</option>
-            <option value="instagram">Instagram</option>
-            <option value="facebook_page">Facebook Pages</option>
-            <option value="linkedin">LinkedIn</option>
-            <option value="youtube">YouTube</option>
-            <option value="x">X</option>
-          </select>
+          <Select value={providerFilter} onValueChange={setProviderFilter}>
+            <SelectTrigger aria-label="Filter by platform" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All platforms</SelectItem>
+              <SelectItem value="instagram">Instagram</SelectItem>
+              <SelectItem value="facebook_page">Facebook Pages</SelectItem>
+              <SelectItem value="linkedin">LinkedIn</SelectItem>
+              <SelectItem value="youtube">YouTube</SelectItem>
+              <SelectItem value="x">X</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       {posts.length === 0 ? (
         <EmptyState
-          icon={CalendarDays}
+          icon={<CalendarDays className="h-5 w-5" />}
           title="No posts match your calendar filters"
           description="Create or schedule posts in the Composer to view them on your workspace calendar."
           action={
-            <Link
-              to="/composer"
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
-            >
-              Create First Post
-            </Link>
+            <Button asChild size="sm">
+              <Link to="/composer">Create First Post</Link>
+            </Button>
           }
         />
       ) : view === "list" ? (
         <div className="space-y-3">
           {posts.map((post) => (
-            <div
-              key={post.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {post.title}
-                  </span>
-                  <StatusBadge tone={post.status === "approved" ? "success" : "indigo"}>
-                    {post.status}
-                  </StatusBadge>
+            <Card key={post.id}>
+              <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold">{post.title}</span>
+                    <Badge variant={post.status === "approved" ? "success" : "accent"}>
+                      {post.status}
+                    </Badge>
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {post.variants.map((v) => v.provider).join(" · ")} ·{" "}
+                    {post.scheduledAt
+                      ? formatInTimezone(post.scheduledAt, timezone)
+                      : "Unscheduled"}
+                  </div>
                 </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  {post.variants.map((v) => v.provider).join(" • ")} •{" "}
-                  {post.scheduledAt ? formatInTimezone(post.scheduledAt, timezone) : "Unscheduled"}
-                </div>
-              </div>
-              <Link
-                to="/composer"
-                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
-              >
-                Open in Composer
-              </Link>
-            </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/composer">Open in Composer</Link>
+                </Button>
+              </CardContent>
+            </Card>
           ))}
         </div>
       ) : (
@@ -204,31 +185,27 @@ export function CalendarPage() {
           {upcomingDays.map((day) => {
             const dayPosts = posts.filter((p) => p.scheduledAt?.slice(0, 10) === day.isoDate);
             return (
-              <div
+              <Card
                 key={day.key}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => void handleDropOnDay(day.isoDate)}
-                className="min-h-36 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+                className="min-h-36 p-3"
               >
-                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {day.label}
-                </div>
+                <div className="text-xs font-semibold text-muted-foreground">{day.label}</div>
                 <div className="mt-2 space-y-1.5">
                   {dayPosts.map((p) => (
                     <div
                       key={p.id}
                       draggable
                       onDragStart={() => setDraggedPostId(p.id)}
-                      className="cursor-grab rounded-xl border border-indigo-200 bg-indigo-50/70 p-2 text-xs dark:border-indigo-900/60 dark:bg-indigo-950/40"
+                      className="cursor-grab rounded-lg border border-primary/25 bg-accent/60 p-2 text-xs"
                     >
-                      <div className="truncate font-medium text-slate-900 dark:text-white">
-                        {p.title}
-                      </div>
-                      <div className="mt-0.5 text-[10px] text-slate-500">{p.status}</div>
+                      <div className="truncate font-medium">{p.title}</div>
+                      <div className="mt-0.5 text-[10px] text-muted-foreground">{p.status}</div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>

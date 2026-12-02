@@ -1,6 +1,9 @@
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
+import { Skeleton } from "../components/ui/skeleton";
+import { Toaster } from "../components/ui/sonner";
+import { TooltipProvider } from "../components/ui/tooltip";
 import { SocialAccountsPage } from "../features/accounts/SocialAccountsPage";
 import { AiStudioPage } from "../features/ai-studio/AiStudioPage";
 import { AnalyticsPage } from "../features/analytics/AnalyticsPage";
@@ -36,8 +39,11 @@ function RoutedWorkspace() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-slate-950 text-sm text-slate-300">
-        Loading SocialMax workspace...
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background p-6 text-foreground">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+          SM
+        </div>
+        <Skeleton className="h-4 w-48" />
       </div>
     );
   }
@@ -79,11 +85,14 @@ function RoutedWorkspace() {
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <RoutedWorkspace />
-        </BrowserRouter>
-      </AuthProvider>
+      <TooltipProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <RoutedWorkspace />
+            <Toaster />
+          </BrowserRouter>
+        </AuthProvider>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 }

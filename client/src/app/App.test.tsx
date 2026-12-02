@@ -73,10 +73,14 @@ describe("SocialMax Phase 2 Auth & AppShell", () => {
       expect(screen.getByRole("heading", { name: /Sign in to SocialMax/i })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Register" }));
-    expect(
-      screen.getByRole("heading", { name: /Create your SocialMax account/i }),
-    ).toBeInTheDocument();
+    const registerTab = screen.getByRole("tab", { name: "Register" });
+    fireEvent.mouseDown(registerTab);
+    fireEvent.click(registerTab);
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /Create your SocialMax account/i }),
+      ).toBeInTheDocument();
+    });
   });
 
   it("renders workspace switcher, health status, and navigates routes when authenticated", async () => {

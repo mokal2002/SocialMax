@@ -1,7 +1,6 @@
 import type { MediaAssetSummary } from "@socialmax/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AlertCircle,
   Cloud,
   FolderOpen,
   Grid,
@@ -13,9 +12,29 @@ import {
   Upload,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { Card, CardContent } from "../../components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { ModalDialog } from "../../components/ui/ModalDialog";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import { Input } from "../../components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+import { Skeleton } from "../../components/ui/skeleton";
 import {
   ApiClientError,
   createDriveConnectUrlApi,
@@ -46,9 +65,8 @@ export function MediaLibraryPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [layout, setLayout] = useState<"grid" | "list">("grid");
   const [query, setQuery] = useState("");
-  const [mimeFilter, setMimeFilter] = useState("");
+  const [mimeFilter, setMimeFilter] = useState("all");
   const [uploading, setUploading] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
   const [assetToDelete, setAssetToDelete] = useState<MediaAssetSummary | null>(null);
   const [driveSetupModalOpen, setDriveSetupModalOpen] = useState(false);
   const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
@@ -64,7 +82,7 @@ export function MediaLibraryPage() {
     queryFn: () =>
       fetchWorkspaceMedia(workspaceId!, {
         q: query.trim() || undefined,
-        mimeType: mimeFilter || undefined,
+        mimeType: mimeFilter === "all" ? undefined : mimeFilter,
       }),
     enabled: Boolean(workspaceId),
   });
@@ -72,7 +90,7 @@ export function MediaLibraryPage() {
   if (!workspaceId) {
     return (
       <EmptyState
-        icon={FolderOpen}
+        icon={<FolderOpen className="h-5 w-5" />}
         title="No active workspace"
         description="Select or create a workspace to manage media."
       />
@@ -82,13 +100,13 @@ export function MediaLibraryPage() {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setActionError(null);
     setUploading(true);
     try {
       await uploadWorkspaceMediaApi(workspaceId, file);
+      toast.success(`Uploaded "${file.name}".`);
       await queryClient.invalidateQueries({ queryKey: ["workspace-media", workspaceId] });
     } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : "Failed to upload media.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to upload media.");
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
@@ -98,7 +116,6 @@ export function MediaLibraryPage() {
   };
 
   const handleConnectDrive = async () => {
-    setActionError(null);
     if (!driveQuery.data?.configured) {
       setDriveSetupModalOpen(true);
       return;
@@ -107,20 +124,20 @@ export function MediaLibraryPage() {
       const authUrl = await createDriveConnectUrlApi(workspaceId);
       window.location.assign(authUrl);
     } catch (err) {
-      setActionError(
+      toast.error(
         err instanceof ApiClientError ? err.message : "Unable to start Google Drive OAuth.",
       );
     }
   };
 
   const handleDisconnectDrive = async () => {
-    setActionError(null);
     try {
       await disconnectDriveApi(workspaceId);
       setDisconnectModalOpen(false);
+      toast.success("Google Drive disconnected.");
       await queryClient.invalidateQueries({ queryKey: ["drive-status", workspaceId] });
     } catch (err) {
-      setActionError(
+      toast.error(
         err instanceof ApiClientError ? err.message : "Failed to disconnect Google Drive.",
       );
     }
@@ -128,13 +145,13 @@ export function MediaLibraryPage() {
 
   const confirmDeleteAsset = async () => {
     if (!assetToDelete) return;
-    setActionError(null);
     try {
       await deleteWorkspaceMediaApi(workspaceId, assetToDelete.id);
+      toast.success(`Deleted "${assetToDelete.name}".`);
       setAssetToDelete(null);
       await queryClient.invalidateQueries({ queryKey: ["workspace-media", workspaceId] });
     } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : "Failed to delete media.");
+      toast.error(err instanceof ApiClientError ? err.message : "Failed to delete media.");
     }
   };
 
@@ -146,18 +163,16 @@ export function MediaLibraryPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              Media Library
-            </h1>
-            <StatusBadge tone={drive?.connected ? "success" : "warning"}>
+            <h1 className="text-2xl font-semibold tracking-tight">Media Library</h1>
+            <Badge variant={drive?.connected ? "success" : "warning"}>
               {drive?.connected
                 ? "Google Drive Connected"
                 : drive?.status === "revoked"
                   ? "Drive Reconnect Required"
                   : "Google Drive: Not Connected"}
-            </StatusBadge>
+            </Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             Private workspace media archive. Files are never shared publicly by default.
           </p>
         </div>
@@ -173,136 +188,131 @@ export function MediaLibraryPage() {
                 className="sr-only"
                 id="media-upload-input"
               />
-              <button
+              <Button
                 type="button"
+                size="sm"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
               >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                {uploading ? "Uploading..." : "Upload Media"}
-              </button>
+                <Upload />
+                <span>{uploading ? "Uploading..." : "Upload Media"}</span>
+              </Button>
             </>
           ) : null}
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-            <button
+          <div className="inline-flex rounded-lg border bg-card p-1">
+            <Button
               type="button"
+              size="icon"
+              variant={layout === "grid" ? "default" : "ghost"}
               onClick={() => setLayout("grid")}
               aria-label="Grid view"
-              className={`rounded-lg p-1.5 ${
-                layout === "grid" ? "bg-indigo-600 text-white" : "text-slate-500"
-              }`}
+              className="h-7 w-7"
             >
-              <Grid className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
+              <Grid className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+            <Button
               type="button"
+              size="icon"
+              variant={layout === "list" ? "default" : "ghost"}
               onClick={() => setLayout("list")}
               aria-label="List view"
-              className={`rounded-lg p-1.5 ${
-                layout === "list" ? "bg-indigo-600 text-white" : "text-slate-500"
-              }`}
+              className="h-7 w-7"
             >
-              <List className="h-4 w-4" aria-hidden="true" />
-            </button>
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
           </div>
         </div>
       </div>
 
-      {actionError ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{actionError}</span>
-        </div>
-      ) : null}
-
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-            <Cloud className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-white">
-              Google Drive Archive
+      <Card>
+        <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <Cloud className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {drive?.connected
-                ? `Connected as ${drive.accountEmail ?? "Google user"} • Folder: ${drive.rootFolderName ?? "SocialMax"}`
-                : drive?.configured
-                  ? "Connect Google Drive to archive uploads in your private SocialMax folder."
-                  : "Google OAuth credentials are not configured; uploads in local dev use private local_demo storage."}
-            </p>
-            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-              <Lock className="h-3 w-3" aria-hidden="true" />
-              <span>
-                Files remain private. Platforms requiring public URLs use a separate delivery
-                adapter (Cloudinary/S3).
-              </span>
+            <div>
+              <div className="text-sm font-semibold">Google Drive Archive</div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {drive?.connected
+                  ? `Connected as ${drive.accountEmail ?? "Google user"} · Folder: ${drive.rootFolderName ?? "SocialMax"}`
+                  : drive?.configured
+                    ? "Connect Google Drive to archive uploads in your private SocialMax folder."
+                    : "Configure Google Drive OAuth credentials in Settings to archive uploads directly to Drive."}
+              </p>
+              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                <span>Files remain private by default.</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {canManageDrive ? (
-          <div className="flex flex-wrap gap-2">
-            {drive?.connected ? (
-              <button
-                type="button"
-                onClick={() => setDisconnectModalOpen(true)}
-                className="rounded-xl border border-rose-200 px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/40"
-              >
-                Disconnect Drive
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void handleConnectDrive()}
-                className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {drive?.configured ? "Connect Google Drive" : "Drive Setup Checklist"}
-              </button>
-            )}
-          </div>
-        ) : null}
-      </section>
+          {canManageDrive ? (
+            <div className="flex flex-wrap gap-2">
+              {drive?.connected ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDisconnectModalOpen(true)}
+                  className="text-destructive hover:text-destructive"
+                >
+                  Disconnect Drive
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void handleConnectDrive()}
+                >
+                  {drive?.configured ? "Connect Google Drive" : "Drive Setup Checklist"}
+                </Button>
+              )}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-56 max-w-sm">
+        <div className="relative min-w-56 flex-1 max-w-sm">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
-          <input
+          <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search media by filename..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-9 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="pl-9"
           />
         </div>
 
-        <select
-          aria-label="Filter by media type"
-          value={mimeFilter}
-          onChange={(e) => setMimeFilter(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-        >
-          <option value="">All types</option>
-          <option value="image/">Images</option>
-          <option value="video/">Videos</option>
-        </select>
+        <Select value={mimeFilter} onValueChange={setMimeFilter}>
+          <SelectTrigger aria-label="Filter by media type" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All types</SelectItem>
+            <SelectItem value="image/">Images</SelectItem>
+            <SelectItem value="video/">Videos</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {mediaQuery.isLoading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-          Loading workspace media...
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="p-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="mt-2 h-4 w-28" />
+            </Card>
+          ))}
         </div>
       ) : assets.length === 0 ? (
         <EmptyState
-          icon={FolderOpen}
+          icon={<FolderOpen className="h-5 w-5" />}
           title="No media assets in this workspace"
           description="Upload an image (JPEG, PNG, WebP, GIF) or video (MP4, MOV) up to 50 MB."
         />
@@ -311,123 +321,125 @@ export function MediaLibraryPage() {
           className={layout === "grid" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-2.5"}
         >
           {assets.map((asset) => (
-            <article
-              key={asset.id}
-              className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <HardDrive className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-                  <h2 className="truncate text-sm font-medium text-slate-900 dark:text-white">
-                    {asset.name}
-                  </h2>
+            <Card key={asset.id}>
+              <CardContent className="flex items-start justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <HardDrive className="h-4 w-4 shrink-0 text-primary" />
+                    <h2 className="truncate text-sm font-medium">{asset.name}</h2>
+                  </div>
+                  <div className="mt-1.5 text-xs text-muted-foreground">
+                    {asset.mimeType} · {formatBytes(asset.sizeBytes)}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <Badge variant="secondary">{asset.provider}</Badge>
+                    <Badge variant="accent">{asset.source}</Badge>
+                    {asset.isPrivate ? <Badge variant="outline">Private</Badge> : null}
+                  </div>
                 </div>
-                <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  {asset.mimeType} • {formatBytes(asset.sizeBytes)}
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <StatusBadge tone="neutral">{asset.provider}</StatusBadge>
-                  <StatusBadge tone="indigo">{asset.source}</StatusBadge>
-                  {asset.isPrivate ? <StatusBadge tone="neutral">Private</StatusBadge> : null}
-                </div>
-              </div>
 
-              {canEdit ? (
-                <button
-                  type="button"
-                  onClick={() => setAssetToDelete(asset)}
-                  aria-label={`Delete ${asset.name}`}
-                  className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ) : null}
-            </article>
+                {canEdit ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setAssetToDelete(asset)}
+                    aria-label={`Delete ${asset.name}`}
+                    className="h-8 w-8 text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
 
-      <ModalDialog
-        open={driveSetupModalOpen}
-        onClose={() => setDriveSetupModalOpen(false)}
-        title="Google Drive OAuth Setup Checklist"
-        description="Configure these server environment variables in .env to enable live Google Drive uploads."
-      >
-        <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
-          <p>
-            SocialMax requests the narrowest suitable scope:{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-slate-800">
-              https://www.googleapis.com/auth/drive.file
-            </code>{" "}
-            (access only to files created/opened by SocialMax).
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              "GOOGLE_CLIENT_ID",
-              "GOOGLE_CLIENT_SECRET",
-              "GOOGLE_REDIRECT_URI",
-              "GOOGLE_DRIVE_ROOT_FOLDER_ID (optional)",
-            ].map((key) => (
-              <code
-                key={key}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
-              >
-                {key}
+      <Dialog open={driveSetupModalOpen} onOpenChange={setDriveSetupModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Google Drive OAuth Setup</DialogTitle>
+            <DialogDescription>
+              Configure Google Drive OAuth credentials in Workspace Settings to enable Drive
+              uploads.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              SocialMax requests the narrowest suitable scope:{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                https://www.googleapis.com/auth/drive.file
               </code>
-            ))}
+              .
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "GOOGLE_CLIENT_ID",
+                "GOOGLE_CLIENT_SECRET",
+                "GOOGLE_REDIRECT_URI",
+                "GOOGLE_DRIVE_ROOT_FOLDER_ID (optional)",
+              ].map((key) => (
+                <code key={key} className="rounded-md border bg-muted px-2 py-1 text-xs">
+                  {key}
+                </code>
+              ))}
+            </div>
+            <DialogFooter>
+              <Button asChild size="sm" onClick={() => setDriveSetupModalOpen(false)}>
+                <Link to="/settings">Open Settings</Link>
+              </Button>
+            </DialogFooter>
           </div>
-        </div>
-      </ModalDialog>
+        </DialogContent>
+      </Dialog>
 
-      <ModalDialog
-        open={disconnectModalOpen}
-        onClose={() => setDisconnectModalOpen(false)}
-        title="Disconnect Google Drive?"
-        description="Existing MediaAsset metadata stays in MongoDB, but new uploads and Drive deletions will be disabled until reconnected."
-      >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setDisconnectModalOpen(false)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleDisconnectDrive()}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
-          >
-            Disconnect
-          </button>
-        </div>
-      </ModalDialog>
+      <Dialog open={disconnectModalOpen} onOpenChange={setDisconnectModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Disconnect Google Drive?</DialogTitle>
+            <DialogDescription>
+              Existing MediaAsset metadata stays in MongoDB, but new Drive uploads will be disabled
+              until reconnected.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDisconnectModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void handleDisconnectDrive()}
+            >
+              Disconnect
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      <ModalDialog
+      <Dialog
         open={Boolean(assetToDelete)}
-        onClose={() => setAssetToDelete(null)}
-        title="Delete Media Asset?"
-        description={`This will permanently remove "${assetToDelete?.name ?? ""}" from storage and your workspace library.`}
+        onOpenChange={(open) => (!open ? setAssetToDelete(null) : undefined)}
       >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => setAssetToDelete(null)}
-            className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => void confirmDeleteAsset()}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-rose-700"
-          >
-            Delete Asset
-          </button>
-        </div>
-      </ModalDialog>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Media Asset?</DialogTitle>
+            <DialogDescription>
+              This will permanently remove &ldquo;{assetToDelete?.name ?? ""}&rdquo; from storage
+              and your workspace library.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setAssetToDelete(null)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" onClick={() => void confirmDeleteAsset()}>
+              Delete Asset
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

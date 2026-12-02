@@ -10,15 +10,32 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { StatusBadge } from "../../components/ui/StatusBadge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+import { useTheme } from "../../hooks/useTheme";
 import { fetchWorkspaceAnalytics } from "../../lib/api";
 import { useAuth } from "../auth/useAuth";
 import { DEMO_ANALYTICS_SERIES } from "../demo/demoData";
 
 export function AnalyticsPage() {
   const { activeWorkspace } = useAuth();
+  const { resolvedTheme } = useTheme();
   const workspaceId = activeWorkspace?.id;
   const [providerFilter, setProviderFilter] = useState("all");
   const [showDemo, setShowDemo] = useState(false);
@@ -42,56 +59,55 @@ export function AnalyticsPage() {
       ? DEMO_ANALYTICS_SERIES
       : [];
 
+  const gridStroke = resolvedTheme === "dark" ? "#262d3d" : "#e2e8f0";
+  const axisStroke = resolvedTheme === "dark" ? "#94a3b8" : "#64748b";
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              Analytics
-            </h1>
-            <StatusBadge tone={hasLiveSnapshots ? "success" : showDemo ? "indigo" : "neutral"}>
+            <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
+            <Badge variant={hasLiveSnapshots ? "success" : showDemo ? "accent" : "secondary"}>
               {hasLiveSnapshots
                 ? `Live (${snapshots[0]?.source})`
                 : showDemo
-                  ? "DEMO SNAPSHOT"
+                  ? "Demo Snapshot"
                   : "No Live Data"}
-            </StatusBadge>
+            </Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Performance snapshots with source attribution, freshness timestamps, and CSV export.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Performance snapshots with source attribution and CSV export.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Filter analytics by platform"
-            value={providerFilter}
-            onChange={(e) => setProviderFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-          >
-            <option value="all">All platforms</option>
-            <option value="instagram">Instagram</option>
-            <option value="facebook_page">Facebook Pages</option>
-            <option value="linkedin">LinkedIn</option>
-            <option value="youtube">YouTube</option>
-          </select>
+          <Select value={providerFilter} onValueChange={setProviderFilter}>
+            <SelectTrigger aria-label="Filter analytics by platform" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All platforms</SelectItem>
+              <SelectItem value="instagram">Instagram</SelectItem>
+              <SelectItem value="facebook_page">Facebook Pages</SelectItem>
+              <SelectItem value="linkedin">LinkedIn</SelectItem>
+              <SelectItem value="youtube">YouTube</SelectItem>
+            </SelectContent>
+          </Select>
 
           {workspaceId && hasLiveSnapshots ? (
-            <a
-              href={`/api/v1/workspaces/${workspaceId}/analytics/export.csv`}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Export CSV
-            </a>
+            <Button asChild variant="outline" size="sm">
+              <a href={`/api/v1/workspaces/${workspaceId}/analytics/export.csv`}>
+                <Download />
+                <span>Export CSV</span>
+              </a>
+            </Button>
           ) : null}
         </div>
       </div>
 
       {!hasLiveSnapshots ? (
         <DemoBanner
-          title="No Live Analytics Snapshots Recorded Yet"
           description="SocialMax never fabricates live metrics. Toggle Demo Preview to inspect the chart layout."
           showDemo={showDemo}
           onToggleDemo={() => setShowDemo((prev) => !prev)}
@@ -99,51 +115,56 @@ export function AnalyticsPage() {
       ) : null}
 
       {chartData.length > 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 flex items-center justify-between">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                Impressions & Engagements
-              </h2>
-              <p className="text-xs text-slate-500">
+              <CardTitle>Impressions & Engagements</CardTitle>
+              <CardDescription className="mt-1">
                 {hasLiveSnapshots
-                  ? `Source: ${snapshots[0]?.source} • Last updated: ${new Date(snapshots[snapshots.length - 1]!.fetchedAt).toLocaleString()}`
+                  ? `Source: ${snapshots[0]?.source} · Last updated: ${new Date(snapshots[snapshots.length - 1]!.fetchedAt).toLocaleString()}`
                   : "Source: Demo Sample Dataset"}
-              </p>
+              </CardDescription>
             </div>
-            <StatusBadge tone={hasLiveSnapshots ? "success" : "indigo"}>
-              {hasLiveSnapshots ? "LIVE" : "DEMO"}
-            </StatusBadge>
-          </div>
-
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="date" stroke="#64748b" fontSize={12} />
-                <YAxis stroke="#64748b" fontSize={12} />
-                <Tooltip />
-                <Area
-                  type="monotone"
-                  dataKey="impressions"
-                  stroke="#4f46e5"
-                  fill="#6366f1"
-                  fillOpacity={0.18}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="engagements"
-                  stroke="#7c3aed"
-                  fill="#8b5cf6"
-                  fillOpacity={0.22}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+            <Badge variant={hasLiveSnapshots ? "success" : "accent"}>
+              {hasLiveSnapshots ? "Live" : "Demo"}
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey="date" stroke={axisStroke} fontSize={12} />
+                  <YAxis stroke={axisStroke} fontSize={12} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: resolvedTheme === "dark" ? "#111827" : "#ffffff",
+                      borderColor: gridStroke,
+                      borderRadius: "0.5rem",
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="impressions"
+                    stroke="#7c3aed"
+                    fill="#8b5cf6"
+                    fillOpacity={0.18}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="engagements"
+                    stroke="#4f46e5"
+                    fill="#6366f1"
+                    fillOpacity={0.22}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
       ) : (
         <EmptyState
-          icon={BarChart3}
+          icon={<BarChart3 className="h-5 w-5" />}
           title="No live analytics snapshots yet"
           description="Connect social accounts with analytics permissions and publish posts to collect verified metrics."
         />
