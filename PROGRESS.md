@@ -99,8 +99,15 @@
 - [x] Wired `TopBar` notification bell with unread indicator and clickable notification links
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
+## Phase 11 — Inbox and analytics
+
+- [x] `AnalyticsSnapshot` and `InboxItem` Mongoose models
+- [x] `/api/v1/workspaces/:workspaceId/analytics` & `/analytics/export.csv` endpoints with source attribution & freshness timestamps
+- [x] `/api/v1/workspaces/:workspaceId/inbox` (`resolve` and capability-gated `reply` returning `403 CAPABILITY_UNAVAILABLE` when account lacks `replies`)
+- [x] Wired `AnalyticsPage` and `InboxPage` to live APIs with honest empty/demo toggles
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 11 — Inbox and analytics
 - [ ] Phase 12 — Automation
 - [ ] Phase 13 — Production hardening and release

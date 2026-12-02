@@ -533,3 +533,76 @@ export async function markNotificationReadApi(
     method: "POST",
   });
 }
+
+export interface AnalyticsSnapshotItem {
+  id: string;
+  provider: string;
+  metricDate: string;
+  metrics: {
+    impressions: number;
+    reach: number;
+    engagements: number;
+    clicks: number;
+    followers: number;
+  };
+  source: string;
+  fetchedAt: string;
+}
+
+export async function fetchWorkspaceAnalytics(
+  workspaceId: string,
+  provider?: string,
+): Promise<{
+  snapshots: AnalyticsSnapshotItem[];
+  accountCapabilities: Array<{
+    id: string;
+    provider: string;
+    displayName: string;
+    analyticsSupported: boolean;
+  }>;
+}> {
+  const qs = provider && provider !== "all" ? `?provider=${encodeURIComponent(provider)}` : "";
+  return fetchJson(`/api/v1/workspaces/${workspaceId}/analytics${qs}`);
+}
+
+export interface InboxItemSummary {
+  id: string;
+  provider: string;
+  itemType: string;
+  authorName: string;
+  authorHandle: string | null;
+  body: string;
+  status: "unread" | "read" | "resolved";
+  replyText: string | null;
+  repliedAt: string | null;
+  receivedAt: string;
+  replySupported: boolean;
+}
+
+export async function fetchWorkspaceInbox(
+  workspaceId: string,
+  provider?: string,
+): Promise<InboxItemSummary[]> {
+  const qs = provider && provider !== "all" ? `?provider=${encodeURIComponent(provider)}` : "";
+  const data = await fetchJson<{ items: InboxItemSummary[] }>(
+    `/api/v1/workspaces/${workspaceId}/inbox${qs}`,
+  );
+  return data.items;
+}
+
+export async function resolveInboxItemApi(workspaceId: string, itemId: string): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/inbox/${itemId}/resolve`, {
+    method: "POST",
+  });
+}
+
+export async function replyInboxItemApi(
+  workspaceId: string,
+  itemId: string,
+  replyText: string,
+): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/inbox/${itemId}/reply`, {
+    method: "POST",
+    body: JSON.stringify({ replyText }),
+  });
+}
