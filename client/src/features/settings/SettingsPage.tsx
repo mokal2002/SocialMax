@@ -23,6 +23,7 @@ import {
   updateWorkspaceMemberRoleApi,
 } from "../../lib/api";
 import { useAuth } from "../auth/useAuth";
+import { IntegrationsConfigSection } from "./IntegrationsConfigSection";
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
@@ -408,6 +409,19 @@ export function SettingsPage() {
           </button>
         </div>
       </ModalDialog>
+
+      <IntegrationsConfigSection
+        workspaceId={workspaceId}
+        canManage={canManage}
+        onSuccess={(msg) => {
+          setErrorMessage(null);
+          setSaveMessage(msg);
+        }}
+        onError={(msg) => {
+          setSaveMessage(null);
+          setErrorMessage(msg);
+        }}
+      />
 
       {activeWorkspace.role === "owner" ? (
         <section className="rounded-2xl border border-rose-200 bg-rose-50/40 p-6 dark:border-rose-900/60 dark:bg-rose-950/20">

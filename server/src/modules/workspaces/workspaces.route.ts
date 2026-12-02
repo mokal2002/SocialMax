@@ -3,6 +3,7 @@ import {
   InviteMemberInputSchema,
   UpdateMemberRoleInputSchema,
   UpdateWorkspaceInputSchema,
+  UpdateWorkspaceIntegrationsConfigSchema,
 } from "@socialmax/shared";
 import { Router } from "express";
 import { requireAuth, requireCsrf, requireWorkspaceRole } from "../../middleware/auth.js";
@@ -10,12 +11,14 @@ import { validateBody } from "../../middleware/validate.js";
 import {
   createWorkspaceHandler,
   deleteWorkspaceHandler,
+  getIntegrationsConfigHandler,
   getWorkspaceHandler,
   inviteMemberHandler,
   listAuditLogsHandler,
   listMembersHandler,
   listWorkspacesHandler,
   removeMemberHandler,
+  updateIntegrationsConfigHandler,
   updateMemberRoleHandler,
   updateWorkspaceHandler,
 } from "./workspaces.controller.js";
@@ -79,6 +82,20 @@ workspacesRouter.get(
   "/:workspaceId/audit-logs",
   requireWorkspaceRole(["owner", "admin"]),
   listAuditLogsHandler,
+);
+
+workspacesRouter.get(
+  "/:workspaceId/integrations-config",
+  requireWorkspaceRole(["owner", "admin"]),
+  getIntegrationsConfigHandler,
+);
+
+workspacesRouter.patch(
+  "/:workspaceId/integrations-config",
+  requireCsrf,
+  requireWorkspaceRole(["owner", "admin"]),
+  validateBody(UpdateWorkspaceIntegrationsConfigSchema),
+  updateIntegrationsConfigHandler,
 );
 
 workspacesRouter.delete(

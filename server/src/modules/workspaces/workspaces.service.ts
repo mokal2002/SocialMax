@@ -25,6 +25,7 @@ import { SocialCredentialModel } from "../../models/SocialCredential.js";
 import { StorageConnectionModel } from "../../models/StorageConnection.js";
 import { UserModel, type UserDocument } from "../../models/User.js";
 import { WorkspaceModel } from "../../models/Workspace.js";
+import { WorkspaceIntegrationConfigModel } from "../../models/WorkspaceIntegrationConfig.js";
 import { WorkspaceMemberModel } from "../../models/WorkspaceMember.js";
 import { recordAuditLog } from "../../utils/audit.js";
 import { buildWorkspaceSlug, toWorkspaceSummary } from "../auth/auth.service.js";
@@ -285,6 +286,7 @@ export async function deleteWorkspaceAndData(workspaceId: string): Promise<void>
     NotificationModel.deleteMany({ workspaceId }),
     OAuthStateModel.deleteMany({ workspaceId }),
     AuditLogModel.deleteMany({ workspaceId }),
+    WorkspaceIntegrationConfigModel.deleteMany({ workspaceId }),
     WorkspaceMemberModel.deleteMany({ workspaceId }),
   ]);
   await WorkspaceModel.deleteOne({ _id: workspaceId });

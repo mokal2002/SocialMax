@@ -7,18 +7,31 @@ const YOUTUBE_SCOPES = [
   "https://www.googleapis.com/auth/youtube.upload",
 ] as const;
 
+export interface YouTubeProviderConfig {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+}
+
 export class YouTubeSocialProvider implements SocialProviderAdapter {
   public readonly id = "youtube";
   private readonly fetchFn: typeof fetch;
+  private readonly config: YouTubeProviderConfig;
 
-  constructor(fetchFn: typeof fetch = fetch) {
+  constructor(
+    fetchFn: typeof fetch = fetch,
+    config: YouTubeProviderConfig = {
+      clientId: env.GOOGLE_YOUTUBE_CLIENT_ID,
+      clientSecret: env.GOOGLE_YOUTUBE_CLIENT_SECRET,
+      redirectUri: env.YOUTUBE_REDIRECT_URI,
+    },
+  ) {
     this.fetchFn = fetchFn;
+    this.config = config;
   }
 
   isConfigured(): boolean {
-    return Boolean(
-      env.GOOGLE_YOUTUBE_CLIENT_ID && env.GOOGLE_YOUTUBE_CLIENT_SECRET && env.YOUTUBE_REDIRECT_URI,
-    );
+    return Boolean(this.config.clientId && this.config.clientSecret && this.config.redirectUri);
   }
 
   getAuthUrl(state: string): string {
@@ -31,8 +44,8 @@ export class YouTubeSocialProvider implements SocialProviderAdapter {
     }
 
     const params = new URLSearchParams({
-      client_id: env.GOOGLE_YOUTUBE_CLIENT_ID,
-      redirect_uri: env.YOUTUBE_REDIRECT_URI,
+      client_id: this.config.clientId,
+      redirect_uri: this.config.redirectUri,
       response_type: "code",
       scope: YOUTUBE_SCOPES.join(" "),
       access_type: "offline",
@@ -45,9 +58,9 @@ export class YouTubeSocialProvider implements SocialProviderAdapter {
   async exchangeCodeAndDiscover(code: string): Promise<DiscoveredSocialAccount[]> {
     const body = new URLSearchParams({
       code,
-      client_id: env.GOOGLE_YOUTUBE_CLIENT_ID,
-      client_secret: env.GOOGLE_YOUTUBE_CLIENT_SECRET,
-      redirect_uri: env.YOUTUBE_REDIRECT_URI,
+      client_id: this.config.clientId,
+      client_secret: this.config.clientSecret,
+      redirect_uri: this.config.redirectUri,
       grant_type: "authorization_code",
     });
 

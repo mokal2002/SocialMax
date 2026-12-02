@@ -23,22 +23,41 @@ export interface GoogleTokenResponse {
   token_type: string;
 }
 
-export function isGoogleDriveConfigured(): boolean {
-  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REDIRECT_URI);
+export interface GoogleDriveOAuthConfig {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
 }
 
-export function buildGoogleDriveAuthUrl(state: string): string {
-  if (!isGoogleDriveConfigured()) {
+function defaultGoogleDriveConfig(): GoogleDriveOAuthConfig {
+  return {
+    clientId: env.GOOGLE_CLIENT_ID,
+    clientSecret: env.GOOGLE_CLIENT_SECRET,
+    redirectUri: env.GOOGLE_REDIRECT_URI,
+  };
+}
+
+export function isGoogleDriveConfigured(
+  config: GoogleDriveOAuthConfig = defaultGoogleDriveConfig(),
+): boolean {
+  return Boolean(config.clientId && config.clientSecret && config.redirectUri);
+}
+
+export function buildGoogleDriveAuthUrl(
+  state: string,
+  config: GoogleDriveOAuthConfig = defaultGoogleDriveConfig(),
+): string {
+  if (!isGoogleDriveConfigured(config)) {
     throw new AppError(
       400,
       "GOOGLE_DRIVE_NOT_CONFIGURED",
-      "Google Drive OAuth credentials are not configured on the server.",
+      "Google Drive OAuth credentials are not configured. Configure them in Workspace Settings or .env.",
     );
   }
 
   const params = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID,
-    redirect_uri: env.GOOGLE_REDIRECT_URI,
+    client_id: config.clientId,
+    redirect_uri: config.redirectUri,
     response_type: "code",
     scope: GOOGLE_DRIVE_SCOPES.join(" "),
     access_type: "offline",
@@ -53,12 +72,13 @@ export function buildGoogleDriveAuthUrl(state: string): string {
 export async function exchangeGoogleDriveCode(
   code: string,
   fetchFn: typeof fetch = fetch,
+  config: GoogleDriveOAuthConfig = defaultGoogleDriveConfig(),
 ): Promise<GoogleTokenResponse> {
   const body = new URLSearchParams({
     code,
-    client_id: env.GOOGLE_CLIENT_ID,
-    client_secret: env.GOOGLE_CLIENT_SECRET,
-    redirect_uri: env.GOOGLE_REDIRECT_URI,
+    client_id: config.clientId,
+    client_secret: config.clientSecret,
+    redirect_uri: config.redirectUri,
     grant_type: "authorization_code",
   });
 
@@ -87,11 +107,12 @@ export async function exchangeGoogleDriveCode(
 export async function refreshGoogleDriveAccessToken(
   refreshToken: string,
   fetchFn: typeof fetch = fetch,
+  config: GoogleDriveOAuthConfig = defaultGoogleDriveConfig(),
 ): Promise<GoogleTokenResponse> {
   const body = new URLSearchParams({
     refresh_token: refreshToken,
-    client_id: env.GOOGLE_CLIENT_ID,
-    client_secret: env.GOOGLE_CLIENT_SECRET,
+    client_id: config.clientId,
+    client_secret: config.clientSecret,
     grant_type: "refresh_token",
   });
 

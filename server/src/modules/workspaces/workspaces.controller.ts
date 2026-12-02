@@ -3,9 +3,14 @@ import type {
   InviteMemberInput,
   UpdateMemberRoleInput,
   UpdateWorkspaceInput,
+  UpdateWorkspaceIntegrationsConfigInput,
 } from "@socialmax/shared";
 import type { NextFunction, Request, Response } from "express";
 import { listUserWorkspaces } from "../auth/auth.service.js";
+import {
+  getWorkspaceIntegrationsConfigSummary,
+  updateWorkspaceIntegrationsConfig,
+} from "./integrationConfig.service.js";
 import {
   createWorkspace,
   deleteWorkspaceAndData,
@@ -167,6 +172,36 @@ export async function deleteWorkspaceHandler(
   try {
     await deleteWorkspaceAndData(String(req.params.workspaceId));
     res.status(200).json({ deleted: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getIntegrationsConfigHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const config = await getWorkspaceIntegrationsConfigSummary(String(req.params.workspaceId));
+    res.status(200).json({ config });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateIntegrationsConfigHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const config = await updateWorkspaceIntegrationsConfig(
+      String(req.params.workspaceId),
+      String(req.auth!.user._id),
+      req.body as UpdateWorkspaceIntegrationsConfigInput,
+    );
+    res.status(200).json({ config });
   } catch (error) {
     next(error);
   }

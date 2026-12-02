@@ -11,12 +11,24 @@ import { YouTubeSocialProvider } from "../../providers/social/youtubeProvider.js
 import { recordAuditLog } from "../../utils/audit.js";
 import { generateOpaqueToken } from "../../utils/crypto.js";
 import { encryptSecret } from "../../utils/tokenEncryption.js";
+import { resolveWorkspaceIntegrationConfig } from "../workspaces/integrationConfig.service.js";
 
 function getAdapterRegistry(): Record<string, SocialProviderAdapter> {
   return {
     meta: new MetaSocialProvider(),
     linkedin: new LinkedInSocialProvider(),
     youtube: new YouTubeSocialProvider(),
+  };
+}
+
+async function getWorkspaceAdapterRegistry(
+  workspaceId: string,
+): Promise<Record<string, SocialProviderAdapter>> {
+  const cfg = await resolveWorkspaceIntegrationConfig(workspaceId);
+  return {
+    meta: new MetaSocialProvider(fetch, cfg.meta),
+    linkedin: new LinkedInSocialProvider(fetch, cfg.linkedin),
+    youtube: new YouTubeSocialProvider(fetch, cfg.youtube),
   };
 }
 
@@ -37,6 +49,13 @@ export function toSocialAccountSummary(doc: SocialAccountDocument): SocialAccoun
     tokenExpiresAt: doc.tokenExpiresAt ? doc.tokenExpiresAt.toISOString() : null,
     createdAt: doc.createdAt.toISOString(),
   };
+}
+
+export async function listWorkspaceProviderSetupStatuses(
+  workspaceId: string,
+): Promise<ProviderSetupStatus[]> {
+  const adapters = await getWorkspaceAdapterRegistry(workspaceId);
+  return listProviderSetupStatuses(adapters);
 }
 
 export function listProviderSetupStatuses(
@@ -125,11 +144,12 @@ export async function createSocialConnectUrl(
   workspaceId: string,
   userId: string,
   providerKey: string,
-  adapters: Record<string, SocialProviderAdapter> = getAdapterRegistry(),
+  adapters?: Record<string, SocialProviderAdapter>,
 ): Promise<string> {
+  const resolvedAdapters = adapters ?? (await getWorkspaceAdapterRegistry(workspaceId));
   const normalizedKey =
     providerKey === "instagram" || providerKey === "facebook_page" ? "meta" : providerKey;
-  const adapter = adapters[normalizedKey];
+  const adapter = resolvedAdapters[normalizedKey];
   if (!adapter) {
     throw new AppError(400, "UNSUPPORTED_PROVIDER", `Provider "${providerKey}" is not supported.`);
   }
@@ -150,10 +170,9 @@ export async function completeSocialOAuthCallback(
   providerKey: string,
   code: string,
   state: string,
-  adapters: Record<string, SocialProviderAdapter> = getAdapterRegistry(),
+  adapters?: Record<string, SocialProviderAdapter>,
 ): Promise<{ workspaceId: string; connectedCount: number }> {
-  const adapter = adapters[providerKey];
-  if (!adapter) {
+  if (!["meta", "linkedin", "youtube"].includes(providerKey)) {
     throw new AppError(400, "UNSUPPORTED_PROVIDER", `Unsupported provider "${providerKey}".`);
   }
 
@@ -165,6 +184,13 @@ export async function completeSocialOAuthCallback(
 
   if (!stateDoc) {
     throw new AppError(400, "INVALID_OAUTH_STATE", "OAuth state is invalid or has expired.");
+  }
+
+  const resolvedAdapters =
+    adapters ?? (await getWorkspaceAdapterRegistry(String(stateDoc.workspaceId)));
+  const adapter = resolvedAdapters[providerKey];
+  if (!adapter) {
+    throw new AppError(400, "UNSUPPORTED_PROVIDER", `Unsupported provider "${providerKey}".`);
   }
 
   const discovered = await adapter.exchangeCodeAndDiscover(code);

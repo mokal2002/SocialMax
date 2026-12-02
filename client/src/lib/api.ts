@@ -28,6 +28,8 @@ import {
   type GenerateAiVideoInput,
   type HealthResponse,
   type InviteMemberInput,
+  type UpdateWorkspaceIntegrationsConfigInput,
+  type WorkspaceIntegrationsConfigSummary,
   type LoginInput,
   type MediaAssetSummary,
   type NotificationSummary,
@@ -674,4 +676,27 @@ export async function deleteWorkspaceApi(workspaceId: string): Promise<void> {
   await fetchJson(`/api/v1/workspaces/${workspaceId}`, {
     method: "DELETE",
   });
+}
+
+export async function fetchWorkspaceIntegrationsConfig(
+  workspaceId: string,
+): Promise<WorkspaceIntegrationsConfigSummary> {
+  const data = await fetchJson<{ config: WorkspaceIntegrationsConfigSummary }>(
+    `/api/v1/workspaces/${workspaceId}/integrations-config`,
+  );
+  return data.config;
+}
+
+export async function updateWorkspaceIntegrationsConfigApi(
+  workspaceId: string,
+  payload: UpdateWorkspaceIntegrationsConfigInput,
+): Promise<WorkspaceIntegrationsConfigSummary> {
+  const data = await fetchJson<{ config: WorkspaceIntegrationsConfigSummary }>(
+    `/api/v1/workspaces/${workspaceId}/integrations-config`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+  return data.config;
 }

@@ -4,7 +4,7 @@ import {
   completeSocialOAuthCallback,
   createSocialConnectUrl,
   disconnectSocialAccount,
-  listProviderSetupStatuses,
+  listWorkspaceProviderSetupStatuses,
   listWorkspaceSocialAccounts,
 } from "./socialAccounts.service.js";
 
@@ -14,8 +14,11 @@ export async function listSocialAccountsHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const accounts = await listWorkspaceSocialAccounts(String(req.params.workspaceId));
-    const providers = listProviderSetupStatuses();
+    const workspaceId = String(req.params.workspaceId);
+    const [accounts, providers] = await Promise.all([
+      listWorkspaceSocialAccounts(workspaceId),
+      listWorkspaceProviderSetupStatuses(workspaceId),
+    ]);
     res.status(200).json({ accounts, providers });
   } catch (error) {
     next(error);

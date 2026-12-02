@@ -24,6 +24,7 @@ import { recordAuditLog } from "../../utils/audit.js";
 import { generateOpaqueToken } from "../../utils/crypto.js";
 import { validateUploadedMediaFile } from "../../utils/fileSafety.js";
 import { decryptSecret, encryptSecret } from "../../utils/tokenEncryption.js";
+import { resolveWorkspaceIntegrationConfig } from "../workspaces/integrationConfig.service.js";
 
 export function toMediaAssetSummary(doc: MediaAssetDocument): MediaAssetSummary {
   return {
@@ -51,7 +52,8 @@ export function toMediaAssetSummary(doc: MediaAssetDocument): MediaAssetSummary 
 export async function getDriveConnectionStatus(
   workspaceId: string,
 ): Promise<DriveConnectionStatus> {
-  const configured = isGoogleDriveConfigured();
+  const wsCfg = await resolveWorkspaceIntegrationConfig(workspaceId);
+  const configured = isGoogleDriveConfigured(wsCfg.googleDrive);
   const conn = await StorageConnectionModel.findOne({ workspaceId, provider: "google_drive" });
 
   if (!conn) {
@@ -83,6 +85,7 @@ export async function createGoogleDriveConnectUrl(
   workspaceId: string,
   userId: string,
 ): Promise<string> {
+  const wsCfg = await resolveWorkspaceIntegrationConfig(workspaceId);
   const state = generateOpaqueToken(24);
   await OAuthStateModel.create({
     state,
@@ -91,7 +94,7 @@ export async function createGoogleDriveConnectUrl(
     userId,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
-  return buildGoogleDriveAuthUrl(state);
+  return buildGoogleDriveAuthUrl(state, wsCfg.googleDrive);
 }
 
 export async function completeGoogleDriveCallback(
@@ -108,11 +111,12 @@ export async function completeGoogleDriveCallback(
     throw new AppError(400, "INVALID_OAUTH_STATE", "OAuth state is invalid or has expired.");
   }
 
-  const tokens = await exchangeGoogleDriveCode(code);
+  const wsCfg = await resolveWorkspaceIntegrationConfig(String(stateDoc.workspaceId));
+  const tokens = await exchangeGoogleDriveCode(code, fetch, wsCfg.googleDrive);
   const email = await fetchGoogleUserEmail(tokens.access_token);
   const workspace = await WorkspaceModel.findById(stateDoc.workspaceId);
 
-  let rootFolderId = env.GOOGLE_DRIVE_ROOT_FOLDER_ID || null;
+  let rootFolderId = wsCfg.googleDrive.rootFolderId || null;
   let rootFolderName: string | null = null;
 
   if (!rootFolderId) {
@@ -185,8 +189,9 @@ async function getValidDriveAccessToken(conn: StorageConnectionDocument): Promis
   }
 
   try {
+    const wsCfg = await resolveWorkspaceIntegrationConfig(String(conn.workspaceId));
     const refreshToken = decryptSecret(conn.encryptedRefreshToken);
-    const refreshed = await refreshGoogleDriveAccessToken(refreshToken);
+    const refreshed = await refreshGoogleDriveAccessToken(refreshToken, fetch, wsCfg.googleDrive);
     conn.encryptedAccessToken = encryptSecret(refreshed.access_token);
     conn.tokenExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000);
     conn.status = "connected";

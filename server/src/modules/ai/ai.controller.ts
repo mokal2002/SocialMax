@@ -11,12 +11,22 @@ import {
   getAiProviderStatus,
   getWorkspaceAiJob,
   listWorkspaceAiHistory,
+  resolveWorkspaceAiTextProviders,
   startWorkspaceAiVideo,
 } from "./ai.service.js";
 
-export function getAiStatusHandler(_req: Request, res: Response): void {
-  const status = getAiProviderStatus();
-  res.status(200).json({ status });
+export async function getAiStatusHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const providers = await resolveWorkspaceAiTextProviders(String(req.params.workspaceId));
+    const status = getAiProviderStatus(providers);
+    res.status(200).json({ status });
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function listAiHistoryHandler(

@@ -10,16 +10,31 @@ const META_SCOPES = [
   "instagram_content_publish",
 ] as const;
 
+export interface MetaProviderConfig {
+  appId: string;
+  appSecret: string;
+  redirectUri: string;
+}
+
 export class MetaSocialProvider implements SocialProviderAdapter {
   public readonly id = "meta";
   private readonly fetchFn: typeof fetch;
+  private readonly config: MetaProviderConfig;
 
-  constructor(fetchFn: typeof fetch = fetch) {
+  constructor(
+    fetchFn: typeof fetch = fetch,
+    config: MetaProviderConfig = {
+      appId: env.META_APP_ID,
+      appSecret: env.META_APP_SECRET,
+      redirectUri: env.META_REDIRECT_URI,
+    },
+  ) {
     this.fetchFn = fetchFn;
+    this.config = config;
   }
 
   isConfigured(): boolean {
-    return Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_REDIRECT_URI);
+    return Boolean(this.config.appId && this.config.appSecret && this.config.redirectUri);
   }
 
   getAuthUrl(state: string): string {
@@ -32,8 +47,8 @@ export class MetaSocialProvider implements SocialProviderAdapter {
     }
 
     const params = new URLSearchParams({
-      client_id: env.META_APP_ID,
-      redirect_uri: env.META_REDIRECT_URI,
+      client_id: this.config.appId,
+      redirect_uri: this.config.redirectUri,
       response_type: "code",
       scope: META_SCOPES.join(","),
       state,
@@ -43,9 +58,9 @@ export class MetaSocialProvider implements SocialProviderAdapter {
 
   async exchangeCodeAndDiscover(code: string): Promise<DiscoveredSocialAccount[]> {
     const tokenUrl = new URL("https://graph.facebook.com/v22.0/oauth/access_token");
-    tokenUrl.searchParams.set("client_id", env.META_APP_ID);
-    tokenUrl.searchParams.set("client_secret", env.META_APP_SECRET);
-    tokenUrl.searchParams.set("redirect_uri", env.META_REDIRECT_URI);
+    tokenUrl.searchParams.set("client_id", this.config.appId);
+    tokenUrl.searchParams.set("client_secret", this.config.appSecret);
+    tokenUrl.searchParams.set("redirect_uri", this.config.redirectUri);
     tokenUrl.searchParams.set("code", code);
 
     const tokenRes = await this.fetchFn(tokenUrl);

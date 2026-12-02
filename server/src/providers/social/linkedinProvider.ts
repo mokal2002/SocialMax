@@ -4,18 +4,31 @@ import type { DiscoveredSocialAccount, SocialProviderAdapter } from "./socialPro
 
 const LINKEDIN_SCOPES = ["openid", "profile", "email", "w_member_social"] as const;
 
+export interface LinkedInProviderConfig {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+}
+
 export class LinkedInSocialProvider implements SocialProviderAdapter {
   public readonly id = "linkedin";
   private readonly fetchFn: typeof fetch;
+  private readonly config: LinkedInProviderConfig;
 
-  constructor(fetchFn: typeof fetch = fetch) {
+  constructor(
+    fetchFn: typeof fetch = fetch,
+    config: LinkedInProviderConfig = {
+      clientId: env.LINKEDIN_CLIENT_ID,
+      clientSecret: env.LINKEDIN_CLIENT_SECRET,
+      redirectUri: env.LINKEDIN_REDIRECT_URI,
+    },
+  ) {
     this.fetchFn = fetchFn;
+    this.config = config;
   }
 
   isConfigured(): boolean {
-    return Boolean(
-      env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET && env.LINKEDIN_REDIRECT_URI,
-    );
+    return Boolean(this.config.clientId && this.config.clientSecret && this.config.redirectUri);
   }
 
   getAuthUrl(state: string): string {
@@ -29,8 +42,8 @@ export class LinkedInSocialProvider implements SocialProviderAdapter {
 
     const params = new URLSearchParams({
       response_type: "code",
-      client_id: env.LINKEDIN_CLIENT_ID,
-      redirect_uri: env.LINKEDIN_REDIRECT_URI,
+      client_id: this.config.clientId,
+      redirect_uri: this.config.redirectUri,
       scope: LINKEDIN_SCOPES.join(" "),
       state,
     });
@@ -41,9 +54,9 @@ export class LinkedInSocialProvider implements SocialProviderAdapter {
     const body = new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      client_id: env.LINKEDIN_CLIENT_ID,
-      client_secret: env.LINKEDIN_CLIENT_SECRET,
-      redirect_uri: env.LINKEDIN_REDIRECT_URI,
+      client_id: this.config.clientId,
+      client_secret: this.config.clientSecret,
+      redirect_uri: this.config.redirectUri,
     });
 
     const tokenRes = await this.fetchFn("https://www.linkedin.com/oauth/v2/accessToken", {

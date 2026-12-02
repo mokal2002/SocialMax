@@ -24,6 +24,7 @@ import { OpenAiTextProvider } from "../../providers/ai/openaiTextProvider.js";
 import { UnconfiguredVideoProvider } from "../../providers/ai/videoProvider.js";
 import { LocalDevStorageProvider } from "../../providers/storage/localDevStorageProvider.js";
 import { toMediaAssetSummary } from "../media/media.service.js";
+import { resolveWorkspaceIntegrationConfig } from "../workspaces/integrationConfig.service.js";
 
 export function toAiJobSummary(doc: AiJobDocument): AiJobSummary {
   return {
@@ -109,16 +110,27 @@ function selectProvider<T extends { isConfigured(): boolean; providerName: AiPro
   );
 }
 
+export async function resolveWorkspaceAiTextProviders(workspaceId: string): Promise<{
+  gemini: AITextProvider;
+  openai: AITextProvider;
+  video: AIVideoProvider;
+}> {
+  const cfg = await resolveWorkspaceIntegrationConfig(workspaceId);
+  return {
+    gemini: new GeminiTextProvider(cfg.ai.geminiApiKey, cfg.ai.geminiTextModel),
+    openai: new OpenAiTextProvider(cfg.ai.openaiApiKey, cfg.ai.openaiTextModel),
+    video: new UnconfiguredVideoProvider(),
+  };
+}
+
 export async function generateWorkspaceAiText(
   workspaceId: string,
   userId: string,
   input: GenerateAiTextInput,
-  providers: { gemini: AITextProvider; openai: AITextProvider } = {
-    gemini: new GeminiTextProvider(),
-    openai: new OpenAiTextProvider(),
-  },
+  providers?: { gemini: AITextProvider; openai: AITextProvider },
 ): Promise<AiJobSummary> {
-  const provider = selectProvider(input.provider, providers);
+  const resolvedProviders = providers ?? (await resolveWorkspaceAiTextProviders(workspaceId));
+  const provider = selectProvider(input.provider, resolvedProviders);
   const workspace = await WorkspaceModel.findById(workspaceId);
   const inputSummary = `${input.taskType} (${input.platforms.join(", ")}) — ${input.topic.slice(0, 80)}`;
 
@@ -165,12 +177,17 @@ export async function generateWorkspaceAiImage(
   workspaceId: string,
   userId: string,
   input: GenerateAiImageInput,
-  providers: { gemini: AIImageProvider; openai: AIImageProvider } = {
-    gemini: new GeminiImageProvider(),
-    openai: new OpenAiImageProvider(),
-  },
+  providers?: { gemini: AIImageProvider; openai: AIImageProvider },
 ): Promise<{ job: AiJobSummary; asset: MediaAssetSummary }> {
-  const provider = selectProvider(input.provider, providers);
+  let resolvedProviders = providers;
+  if (!resolvedProviders) {
+    const cfg = await resolveWorkspaceIntegrationConfig(workspaceId);
+    resolvedProviders = {
+      gemini: new GeminiImageProvider(cfg.ai.geminiApiKey),
+      openai: new OpenAiImageProvider(cfg.ai.openaiApiKey),
+    };
+  }
+  const provider = selectProvider(input.provider, resolvedProviders);
   const inputSummary = `image (${input.aspectRatio}, ${input.platform}) — ${input.prompt.slice(0, 70)}`;
 
   try {
