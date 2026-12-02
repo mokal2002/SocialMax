@@ -64,9 +64,16 @@
 - [x] Added Image Generation and Async Video Generation tabs to `AiStudioPage`
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
+## Phase 7 — Post composer and content variants
+
+- [x] Shared post schemas and `PLATFORM_CAPABILITY_RULES` + `validateVariantAgainstPlatformRules` ([shared/src/schemas/posts.ts](shared/src/schemas/posts.ts))
+- [x] `Post` and `PostVariant` Mongoose models with workspace isolation and media ownership checks
+- [x] `/api/v1/workspaces/:workspaceId/posts/*` CRUD + `submit-approval`, `approve`, `reject` endpoints with server-enforced RBAC
+- [x] Upgraded `ComposerPage` with draft persistence, Media Library picker modal, per-platform variant editor, live validation, and approval workflow controls
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test` (19 tests across 4 workspaces), `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 7 — Post composer and content variants
 - [ ] Phase 8 — Social account OAuth and adapters
 - [ ] Phase 9 — Publishing queue and scheduling
 - [ ] Phase 10 — Calendar and notifications

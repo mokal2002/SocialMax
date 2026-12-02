@@ -5,11 +5,13 @@ import {
   DriveConnectionStatusSchema,
   HealthResponseSchema,
   MediaAssetSummarySchema,
+  PostSummarySchema,
   WorkspaceMemberSummarySchema,
   WorkspaceSummarySchema,
   type AiJobSummary,
   type AiProviderStatus,
   type AuthSessionResponse,
+  type CreatePostInput,
   type CreateWorkspaceInput,
   type DriveConnectionStatus,
   type GenerateAiImageInput,
@@ -19,8 +21,10 @@ import {
   type InviteMemberInput,
   type LoginInput,
   type MediaAssetSummary,
+  type PostSummary,
   type RegisterInput,
   type UpdateMemberRoleInput,
+  type UpdatePostInput,
   type UpdateWorkspaceInput,
   type WorkspaceMemberSummary,
   type WorkspaceSummary,
@@ -317,4 +321,77 @@ export async function cancelAiJobApi(workspaceId: string, jobId: string): Promis
     { method: "POST" },
   );
   return AiJobSummarySchema.parse(data.job);
+}
+
+export async function fetchWorkspacePosts(
+  workspaceId: string,
+  status?: string,
+): Promise<PostSummary[]> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  const data = await fetchJson<{ posts: unknown }>(`/api/v1/workspaces/${workspaceId}/posts${qs}`);
+  return z.array(PostSummarySchema).parse(data.posts);
+}
+
+export async function createPostApi(
+  workspaceId: string,
+  input: CreatePostInput,
+): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(`/api/v1/workspaces/${workspaceId}/posts`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function updatePostApi(
+  workspaceId: string,
+  postId: string,
+  input: UpdatePostInput,
+): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    },
+  );
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function submitPostApprovalApi(
+  workspaceId: string,
+  postId: string,
+): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}/submit-approval`,
+    { method: "POST" },
+  );
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function approvePostApi(workspaceId: string, postId: string): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}/approve`,
+    { method: "POST" },
+  );
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function rejectPostApi(
+  workspaceId: string,
+  postId: string,
+  notes?: string,
+): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/posts/${postId}/reject`,
+    {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    },
+  );
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function deletePostApi(workspaceId: string, postId: string): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/posts/${postId}`, { method: "DELETE" });
 }
