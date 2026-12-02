@@ -5,6 +5,7 @@ import {
   DriveConnectionStatusSchema,
   HealthResponseSchema,
   MediaAssetSummarySchema,
+  NotificationSummarySchema,
   PostSummarySchema,
   ProviderSetupStatusSchema,
   PublishJobSummarySchema,
@@ -24,6 +25,7 @@ import {
   type InviteMemberInput,
   type LoginInput,
   type MediaAssetSummary,
+  type NotificationSummary,
   type PostSummary,
   type ProviderSetupStatus,
   type PublishJobSummary,
@@ -483,4 +485,51 @@ export async function fetchPublishJobs(workspaceId: string): Promise<PublishJobS
     `/api/v1/workspaces/${workspaceId}/publishing/jobs`,
   );
   return z.array(PublishJobSummarySchema).parse(data.jobs);
+}
+
+export async function fetchCalendarPosts(
+  workspaceId: string,
+  filters?: { status?: string; provider?: string },
+): Promise<PostSummary[]> {
+  const params = new URLSearchParams();
+  if (filters?.status && filters.status !== "all") params.set("status", filters.status);
+  if (filters?.provider && filters.provider !== "all") params.set("provider", filters.provider);
+  const qs = params.toString();
+  const data = await fetchJson<{ posts: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/calendar${qs ? `?${qs}` : ""}`,
+  );
+  return z.array(PostSummarySchema).parse(data.posts);
+}
+
+export async function rescheduleCalendarPostApi(
+  workspaceId: string,
+  postId: string,
+  scheduledAt: string,
+): Promise<PostSummary> {
+  const data = await fetchJson<{ post: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/calendar/${postId}/reschedule`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ scheduledAt }),
+    },
+  );
+  return PostSummarySchema.parse(data.post);
+}
+
+export async function fetchWorkspaceNotifications(
+  workspaceId: string,
+): Promise<NotificationSummary[]> {
+  const data = await fetchJson<{ notifications: unknown }>(
+    `/api/v1/workspaces/${workspaceId}/notifications`,
+  );
+  return z.array(NotificationSummarySchema).parse(data.notifications);
+}
+
+export async function markNotificationReadApi(
+  workspaceId: string,
+  notificationId: string,
+): Promise<void> {
+  await fetchJson(`/api/v1/workspaces/${workspaceId}/notifications/${notificationId}/read`, {
+    method: "POST",
+  });
 }

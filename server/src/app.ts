@@ -9,8 +9,10 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestContextMiddleware } from "./middleware/requestContext.js";
 import { workspaceAiRouter } from "./modules/ai/ai.route.js";
 import { authRouter } from "./modules/auth/auth.route.js";
+import { workspaceCalendarRouter } from "./modules/calendar/calendar.route.js";
 import { healthRouter } from "./modules/health/health.route.js";
 import { googleDriveIntegrationRouter, workspaceMediaRouter } from "./modules/media/media.route.js";
+import { workspaceNotificationsRouter } from "./modules/notifications/notifications.route.js";
 import { workspacePostsRouter } from "./modules/posts/posts.route.js";
 import { workspacePublishingRouter } from "./modules/publishing/publishing.route.js";
 import {
@@ -62,6 +64,8 @@ export function createApp(): express.Express {
   apiV1.use("/workspaces/:workspaceId/ai", workspaceAiRouter);
   apiV1.use("/workspaces/:workspaceId/posts", workspacePostsRouter);
   apiV1.use("/workspaces/:workspaceId/publishing", workspacePublishingRouter);
+  apiV1.use("/workspaces/:workspaceId/calendar", workspaceCalendarRouter);
+  apiV1.use("/workspaces/:workspaceId/notifications", workspaceNotificationsRouter);
   apiV1.use("/workspaces/:workspaceId/social-accounts", workspaceSocialAccountsRouter);
   apiV1.use("/integrations/google-drive", googleDriveIntegrationRouter);
   apiV1.use("/integrations", socialOAuthCallbackRouter);

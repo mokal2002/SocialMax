@@ -20,12 +20,18 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/useAuth";
 import { useTheme } from "../../hooks/useTheme";
-import { ApiClientError, createWorkspaceApi } from "../../lib/api";
+import {
+  ApiClientError,
+  createWorkspaceApi,
+  fetchWorkspaceNotifications,
+  markNotificationReadApi,
+} from "../../lib/api";
 import { ModalDialog } from "../ui/ModalDialog";
 import { StatusBadge } from "../ui/StatusBadge";
 
@@ -36,8 +42,16 @@ interface TopBarProps {
 
 export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user, workspaces, activeWorkspace, setActiveWorkspaceId, refreshSession, logout } =
     useAuth();
+
+  const notificationsQuery = useQuery({
+    queryKey: ["workspace-notifications", activeWorkspace?.id],
+    queryFn: () => fetchWorkspaceNotifications(activeWorkspace!.id),
+    enabled: Boolean(activeWorkspace?.id),
+  });
+  const unreadCount = (notificationsQuery.data ?? []).filter((n) => !n.readAt).length;
   const { theme, toggleTheme } = useTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
@@ -193,6 +207,9 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <Bell className="h-4 w-4" aria-hidden="true" />
+            {unreadCount > 0 ? (
+              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-indigo-600" />
+            ) : null}
             <span className="sr-only">View system notifications</span>
           </button>
 
@@ -315,10 +332,34 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
       <ModalDialog
         open={notificationsOpen}
         onClose={() => setNotificationsOpen(false)}
-        title="System Notices"
-        description="Live operational alerts from the SocialMax API and queue subsystem."
+        title="Notifications & System Notices"
+        description="Workspace activity alerts and live API/queue diagnostics."
       >
         <div className="space-y-3 text-sm">
+          {(notificationsQuery.data ?? []).map((n) => (
+            <button
+              key={n.id}
+              type="button"
+              onClick={async () => {
+                if (activeWorkspace && !n.readAt) {
+                  await markNotificationReadApi(activeWorkspace.id, n.id);
+                  await queryClient.invalidateQueries({
+                    queryKey: ["workspace-notifications", activeWorkspace.id],
+                  });
+                }
+                setNotificationsOpen(false);
+                if (n.postId) navigate("/composer");
+              }}
+              className={`w-full rounded-xl border p-3 text-left text-xs transition ${
+                n.readAt
+                  ? "border-slate-200 opacity-75 dark:border-slate-800"
+                  : "border-indigo-200 bg-indigo-50/50 dark:border-indigo-900/60 dark:bg-indigo-950/30"
+              }`}
+            >
+              <div className="font-semibold text-slate-900 dark:text-white">{n.title}</div>
+              <div className="mt-0.5 text-slate-600 dark:text-slate-300">{n.message}</div>
+            </button>
+          ))}
           <div className="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <span className="font-medium">Database Status</span>

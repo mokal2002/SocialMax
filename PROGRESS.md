@@ -91,9 +91,16 @@
 - [x] Added Schedule, Publish Now, Cancel Schedule, and Publishing Queue & Job History panel to `ComposerPage`
 - [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
 
+## Phase 10 — Calendar and notifications
+
+- [x] `Notification` Mongoose model + `/api/v1/workspaces/:workspaceId/notifications/*` routes (automatic notifications on post approval submission & approval)
+- [x] `/api/v1/workspaces/:workspaceId/calendar` & `PATCH /calendar/:postId/reschedule` (UTC persistence, updates both `Post` and queued `PublishJob`)
+- [x] Upgraded `CalendarPage` with month/week/list views, status & platform filters, workspace timezone display (`Intl.DateTimeFormat`), and drag-and-drop rescheduling
+- [x] Wired `TopBar` notification bell with unread indicator and clickable notification links
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 10 — Calendar and notifications
 - [ ] Phase 11 — Inbox and analytics
 - [ ] Phase 12 — Automation
 - [ ] Phase 13 — Production hardening and release

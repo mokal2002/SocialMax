@@ -12,6 +12,7 @@ import { MediaAssetModel } from "../../models/MediaAsset.js";
 import { PostModel, type PostDocument } from "../../models/Post.js";
 import { PostVariantModel, type PostVariantDocument } from "../../models/PostVariant.js";
 import { recordAuditLog } from "../../utils/audit.js";
+import { createWorkspaceNotification } from "../notifications/notifications.service.js";
 
 async function resolveWorkspaceMediaMimeMap(
   workspaceId: string,
@@ -275,6 +276,14 @@ export async function submitPostForApproval(
     resourceId: String(post._id),
   });
 
+  await createWorkspaceNotification({
+    workspaceId,
+    title: "Post awaiting approval",
+    message: `"${post.title}" was submitted for approval.`,
+    type: "approval",
+    postId: post._id,
+  });
+
   const [updated] = await buildPostSummaries([post]);
   return updated!;
 }
@@ -318,6 +327,14 @@ export async function approveWorkspacePost(
     action: "post.approved",
     resourceType: "post",
     resourceId: String(post._id),
+  });
+
+  await createWorkspaceNotification({
+    workspaceId,
+    title: "Post approved",
+    message: `"${post.title}" was approved and is ready to schedule.`,
+    type: "approval",
+    postId: post._id,
   });
 
   const [updated] = await buildPostSummaries([post]);
