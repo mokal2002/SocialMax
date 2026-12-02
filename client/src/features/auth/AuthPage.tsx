@@ -51,6 +51,10 @@ export function AuthPage({ health }: AuthPageProps) {
 
   const onRegisterSubmit = async (values: RegisterInput) => {
     setServerError(null);
+    if (values.workspaceName?.trim() && values.workspaceName.trim() === values.password) {
+      setServerError("Workspace name cannot be the same as your password.");
+      return;
+    }
     try {
       const payload: RegisterInput = {
         ...values,
@@ -130,6 +134,7 @@ export function AuthPage({ health }: AuthPageProps) {
 
               <TabsContent value="login" className="mt-5">
                 <form
+                  key="login-form"
                   onSubmit={loginForm.handleSubmit(onLoginSubmit)}
                   className="space-y-4"
                   noValidate
@@ -179,6 +184,7 @@ export function AuthPage({ health }: AuthPageProps) {
 
               <TabsContent value="register" className="mt-5">
                 <form
+                  key="register-form"
                   onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
                   className="space-y-4"
                   noValidate
@@ -236,6 +242,7 @@ export function AuthPage({ health }: AuthPageProps) {
                     <Input
                       id="reg-workspace"
                       type="text"
+                      autoComplete="organization"
                       placeholder="Acme Marketing"
                       {...registerForm.register("workspaceName")}
                     />
