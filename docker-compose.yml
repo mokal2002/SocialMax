@@ -1,0 +1,22 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: socialmax-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - socialmax_mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: socialmax-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - socialmax_redis_data:/data
+
+volumes:
+  socialmax_mongo_data:
+  socialmax_redis_data:

@@ -1,0 +1,44 @@
+# SocialMax — Build Progress
+
+## Phase 0 — Repository inspection and plan
+
+- [x] Inspected existing repository (`README.md`, `SocialMax_Antigravity_Prompt_Pack/`, `.git`)
+- [x] Confirmed local toolchain (Node.js v22.20.0, npm 10.9.3, Git 2.51.0, Docker CLI available; local MongoDB/Redis services not running by default)
+- [x] Defined monorepo structure (`shared/`, `server/`, `worker/`, `client/`, `docs/`)
+- [x] Created `docs/ARCHITECTURE.md`, `.env.example`, `.gitignore`, `.prettierignore`, `docker-compose.yml`, and `PROGRESS.md`
+
+## Phase 1 — Project foundation
+
+- [x] Root workspace config (`package.json`, `tsconfig.base.json`, `eslint.config.mjs`, `.prettierrc`)
+- [x] `shared/` package (`@socialmax/shared`) with domain constants, `HealthResponseSchema`, `ApiErrorResponseSchema`, and unit tests
+- [x] `server/` package (`@socialmax/server`) with Express `/api/v1/health` & `/api/v1/health/ready`, Zod env validation, Pino logger with secret redaction, Helmet, CORS allowlist, centralized error handler, Mongoose connector, Redis/BullMQ queue health probe, and integration tests (`mongodb-memory-server` + `supertest`)
+- [x] `worker/` package (`@socialmax/worker`) with BullMQ worker skeleton, Redis connectivity check, explicit non-durable dev fallback mode, and unit tests
+- [x] `client/` package (`@socialmax/client`) with React 19, Vite, TypeScript, Tailwind CSS v4, TanStack Query, React Router, responsive AppShell (deep-navy sidebar + mobile `<dialog>` drawer), TopBar (workspace modal, quick jump search, dark/light theme toggle, Help `<dialog>`, Notifications `<dialog>`, Account `<dialog>`), Overview page wired to `/api/v1/health`, and honest module preview routes
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test` (9 tests across 4 packages), `build`, and live browser verification of `http://localhost:5173` + `/api/v1/health`
+
+### Phase 1 Notes & Limitations
+
+- Local MongoDB (`127.0.0.1:27017`) and Redis (`127.0.0.1:6379`) were not running on the host machine during live dev server startup; server tests verified connected MongoDB behavior via `mongodb-memory-server`, and live dev server verification confirmed honest `degraded` MongoDB reporting and `dev_fallback` queue reporting. Start MongoDB + Redis via `docker compose up -d` for connected local persistence and durable BullMQ scheduling.
+
+## Phase 2 — Authentication and workspace tenancy
+
+- [x] Shared auth & workspace Zod schemas ([shared/src/schemas/auth.ts](shared/src/schemas/auth.ts))
+- [x] Mongoose models (`User`, `Session` with TTL index, `Workspace`, `WorkspaceMember` with unique compound index, `AuditLog`)
+- [x] Security middleware (`bcrypt` password hashing, HTTP-only `SameSite=Lax` session cookies, per-session `X-CSRF-Token` verification, `express-rate-limit` on `/api/v1/auth`, server-side `requireWorkspaceRole`)
+- [x] REST endpoints: `/api/v1/auth/*` (register, login, me, logout, reset/verify extension points) and `/api/v1/workspaces/*` (CRUD, member invite/role update/remove, audit logs)
+- [x] Frontend `AuthProvider`, `AuthPage` (React Hook Form + Zod), `TopBar` Workspace Switcher & Create Workspace modal, `SettingsPage` (workspace settings, brand voice, members & roles, audit log, confirmation dialog)
+- [x] Verification: `format:check`, `lint` (0 warnings), `typecheck`, `test` (12 tests across 4 workspaces including `mongodb-memory-server` isolation & RBAC tests), `build`
+
+## Upcoming Phases
+
+- [ ] Phase 3 — Dashboard and navigation
+- [ ] Phase 4 — Google Drive integration and Media Library
+- [ ] Phase 5 — AI Studio: text generation
+- [ ] Phase 6 — AI image and video generation
+- [ ] Phase 7 — Post composer and content variants
+- [ ] Phase 8 — Social account OAuth and adapters
+- [ ] Phase 9 — Publishing queue and scheduling
+- [ ] Phase 10 — Calendar and notifications
+- [ ] Phase 11 — Inbox and analytics
+- [ ] Phase 12 — Automation
+- [ ] Phase 13 — Production hardening and release
