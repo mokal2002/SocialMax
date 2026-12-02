@@ -105,5 +105,11 @@ describe("SocialMax Phase 2 Auth & AppShell", () => {
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
     fireEvent.click(within(nav).getByRole("link", { name: /AI Studio/i }));
     expect(screen.getByRole("heading", { name: "AI Studio" })).toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole("link", { name: /Social Accounts/i }));
+    expect(screen.getByRole("heading", { name: "Social Accounts" })).toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole("link", { name: /Create Post/i }));
+    expect(screen.getByRole("heading", { name: "Create Post" })).toBeInTheDocument();
   });
 });

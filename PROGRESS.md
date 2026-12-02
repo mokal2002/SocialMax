@@ -29,9 +29,18 @@
 - [x] Frontend `AuthProvider`, `AuthPage` (React Hook Form + Zod), `TopBar` Workspace Switcher & Create Workspace modal, `SettingsPage` (workspace settings, brand voice, members & roles, audit log, confirmation dialog)
 - [x] Verification: `format:check`, `lint` (0 warnings), `typecheck`, `test` (12 tests across 4 workspaces including `mongodb-memory-server` isolation & RBAC tests), `build`
 
+## Phase 3 — Dashboard and navigation
+
+- [x] Reusable `DemoBanner` and `EmptyState` components with explicit `DEMO` badges and live/empty toggle
+- [x] `OverviewPage` with metric cards, upcoming posts, onboarding checklist, AI suggestion panel, and live `/api/v1/health` status
+- [x] `SocialAccountsPage` with 8 platform integration cards, capability badges, and Setup Checklist modal
+- [x] `ComposerPage` with multi-platform selector, per-platform variant editor, and character limit validation
+- [x] `AiStudioPage` with 6-tab tool selector, workspace brand voice integration, editable demo draft, and Send to Composer flow
+- [x] `CalendarPage`, `MediaLibraryPage`, `InboxPage`, `AnalyticsPage` (Recharts + CSV export), and `AutomationsPage`
+- [x] Verification: `format:check`, `lint`, `typecheck`, `test`, and `build`
+
 ## Upcoming Phases
 
-- [ ] Phase 3 — Dashboard and navigation
 - [ ] Phase 4 — Google Drive integration and Media Library
 - [ ] Phase 5 — AI Studio: text generation
 - [ ] Phase 6 — AI image and video generation
