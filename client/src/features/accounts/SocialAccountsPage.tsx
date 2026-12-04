@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Dialog,
@@ -86,7 +87,7 @@ export function SocialAccountsPage() {
   const providers = accountsQuery.data?.providers ?? [];
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <PageTransition className="space-y-6">
       <PageHeader
         eyebrow="Workspace"
         title="Social Accounts"
@@ -288,6 +289,6 @@ export function SocialAccountsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageTransition>
   );
 }

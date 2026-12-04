@@ -9,6 +9,7 @@ import { Card, CardContent } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Input } from "../../components/ui/input";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
@@ -75,7 +76,7 @@ export function InboxPage() {
   };
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <PageTransition className="space-y-6">
       <PageHeader
         eyebrow="Engage & Automate"
         title="Unified Inbox"
@@ -267,6 +268,6 @@ export function InboxPage() {
           description="Connected accounts with comment or messaging permissions will sync conversations here."
         />
       )}
-    </div>
+    </PageTransition>
   );
 }

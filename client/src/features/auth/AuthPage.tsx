@@ -72,7 +72,7 @@ export function AuthPage({ health }: AuthPageProps) {
   const mongoDisconnected = health?.dependencies.mongodb.status === "disconnected";
 
   return (
-    <div className="bg-grid-subtle flex min-h-dvh flex-col justify-center bg-background px-4 py-10 text-foreground sm:px-6">
+    <div className="bg-stitch-canvas flex min-h-dvh flex-col justify-center px-4 py-10 text-foreground sm:px-6">
       <div className="animate-fade-in mx-auto w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground shadow-sm ring-4 ring-primary/10">

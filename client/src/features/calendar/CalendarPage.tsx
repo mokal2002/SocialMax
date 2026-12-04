@@ -7,6 +7,7 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
@@ -84,7 +85,7 @@ export function CalendarPage() {
   const posts = calendarQuery.data ?? [];
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <PageTransition className="space-y-6">
       <PageHeader
         eyebrow="Create & Plan"
         title="Content Calendar"
@@ -209,6 +210,6 @@ export function CalendarPage() {
           })}
         </div>
       )}
-    </div>
+    </PageTransition>
   );
 }

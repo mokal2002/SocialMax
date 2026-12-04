@@ -22,6 +22,7 @@ import {
 } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
@@ -65,7 +66,7 @@ export function AnalyticsPage() {
   const axisStroke = resolvedTheme === "dark" ? "#94a3b8" : "#64748b";
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <PageTransition className="space-y-6">
       <PageHeader
         eyebrow="Engage & Automate"
         title="Analytics"
@@ -175,6 +176,6 @@ export function AnalyticsPage() {
           description="Connect social accounts with analytics permissions and publish posts to collect verified metrics."
         />
       )}
-    </div>
+    </PageTransition>
   );
 }

@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/ca
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
@@ -208,7 +209,7 @@ export function AiStudioPage() {
   );
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <PageTransition className="space-y-6">
       <PageHeader
         eyebrow="Create & Plan"
         title="AI Studio"
@@ -729,6 +730,6 @@ export function AiStudioPage() {
           ) : null}
         </CardContent>
       </Card>
-    </div>
+    </PageTransition>
   );
 }

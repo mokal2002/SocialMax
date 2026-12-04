@@ -22,7 +22,7 @@ export function AppShell({ health, children }: AppShellProps) {
   }, [collapsed]);
 
   return (
-    <div className="flex min-h-dvh bg-background text-foreground">
+    <div className="bg-stitch-canvas flex min-h-dvh text-foreground">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}

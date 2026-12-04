@@ -14,6 +14,7 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { NavLink } from "react-router-dom";
 import { cn } from "../../lib/utils";
 import { Badge } from "../ui/badge";
@@ -129,7 +130,9 @@ function SidebarNavContent({
                   {({ isActive }) => (
                     <>
                       {isActive && !collapsed ? (
-                        <span
+                        <motion.span
+                          layoutId="sidebar-active-indicator"
+                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
                           aria-hidden="true"
                           className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-primary"
                         />

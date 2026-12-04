@@ -26,6 +26,7 @@ import {
 } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { PageTransition, StaggerGrid, StaggerItem } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
   fetchAiStatus,
@@ -102,7 +103,7 @@ export function OverviewPage({
     !health?.dependencies.queue.durable;
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <PageTransition className="space-y-6">
       <PageHeader
         eyebrow="Workspace"
         title="Overview"
@@ -153,89 +154,97 @@ export function OverviewPage({
       ) : null}
 
       {/* Key Metrics */}
-      <section aria-label="Workspace metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Connected Accounts
-            </CardTitle>
-            <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-semibold">{showDemo ? 3 : liveAccountsCount}</span>
-              {showDemo ? <Badge variant="accent">Demo</Badge> : null}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {showDemo
-                ? "Sample Instagram, LinkedIn, and YouTube profiles."
-                : liveAccountsCount > 0
-                  ? "Active OAuth channels in this workspace."
-                  : "No social accounts connected yet."}
-            </p>
-          </CardContent>
-        </Card>
+      <StaggerGrid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StaggerItem>
+          <Card className="card-interactive h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Connected Accounts
+              </CardTitle>
+              <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl font-semibold">{showDemo ? 3 : liveAccountsCount}</span>
+                {showDemo ? <Badge variant="accent">Demo</Badge> : null}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {showDemo
+                  ? "Sample Instagram, LinkedIn, and YouTube profiles."
+                  : liveAccountsCount > 0
+                    ? "Active OAuth channels in this workspace."
+                    : "No social accounts connected yet."}
+              </p>
+            </CardContent>
+          </Card>
+        </StaggerItem>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Scheduled Posts
-            </CardTitle>
-            <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {showDemo ? DEMO_UPCOMING_POSTS.length : scheduledPosts.length}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {scheduledPosts.length > 0
-                ? `${scheduledPosts.length} queued for publishing.`
-                : "No posts scheduled."}
-            </p>
-          </CardContent>
-        </Card>
+        <StaggerItem>
+          <Card className="card-interactive h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Scheduled Posts
+              </CardTitle>
+              <CalendarClock className="h-4 w-4 text-primary" aria-hidden="true" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-semibold">
+                {showDemo ? DEMO_UPCOMING_POSTS.length : scheduledPosts.length}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {scheduledPosts.length > 0
+                  ? `${scheduledPosts.length} queued for publishing.`
+                  : "No posts scheduled."}
+              </p>
+            </CardContent>
+          </Card>
+        </StaggerItem>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Published Posts
-            </CardTitle>
-            <Send className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">{publishedPosts.length}</div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {allPosts.length} total posts in workspace.
-            </p>
-          </CardContent>
-        </Card>
+        <StaggerItem>
+          <Card className="card-interactive h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Published Posts
+              </CardTitle>
+              <Send className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-semibold">{publishedPosts.length}</div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {allPosts.length} total posts in workspace.
+              </p>
+            </CardContent>
+          </Card>
+        </StaggerItem>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              AI Studio
-            </CardTitle>
-            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-semibold">{aiReady ? "Ready" : "Setup"}</span>
-              <Badge variant={aiReady ? "success" : "secondary"}>
-                {aiReady ? "Configured" : "Needs Key"}
-              </Badge>
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {aiReady
-                ? "AI captions, hashtags, and image generation enabled."
-                : "Add your Gemini or OpenAI key in Settings."}
-            </p>
-          </CardContent>
-        </Card>
-      </section>
+        <StaggerItem>
+          <Card className="card-interactive h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                AI Studio
+              </CardTitle>
+              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl font-semibold">{aiReady ? "Ready" : "Setup"}</span>
+                <Badge variant={aiReady ? "success" : "secondary"}>
+                  {aiReady ? "Configured" : "Needs Key"}
+                </Badge>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {aiReady
+                  ? "AI captions, hashtags, and image generation enabled."
+                  : "Add your Gemini or OpenAI key in Settings."}
+              </p>
+            </CardContent>
+          </Card>
+        </StaggerItem>
+      </StaggerGrid>
 
       {/* Main Content Grid */}
-      <section className="grid items-start gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <section className="grid items-start gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle>Upcoming Posts</CardTitle>
@@ -313,8 +322,8 @@ export function OverviewPage({
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
-          <Card className="border-primary/20 bg-accent/30">
+        <div className="space-y-6 lg:col-span-5">
+          <Card className="bg-stitch-hero border-primary/25">
             <CardHeader>
               <div className="mb-1">
                 <Badge variant="accent">
@@ -376,38 +385,37 @@ export function OverviewPage({
               </CardContent>
             </Card>
           ) : null}
+          {!allOnboardingDone ? (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle>Getting Started</CardTitle>
+                <CardDescription>
+                  Complete these steps to finish setting up your workspace.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                {onboardingSteps.map((step) => (
+                  <Link
+                    key={step.label}
+                    to={step.to}
+                    className="flex items-center gap-2.5 rounded-lg border p-3 text-sm transition-colors hover:bg-accent"
+                  >
+                    <CheckCircle2
+                      className={
+                        step.done
+                          ? "h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                          : "h-4 w-4 shrink-0 text-muted-foreground/40"
+                      }
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium">{step.label}</span>
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
         </div>
       </section>
-
-      {!allOnboardingDone ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Getting Started</CardTitle>
-            <CardDescription>
-              Complete these steps to finish setting up your workspace.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {onboardingSteps.map((step) => (
-              <Link
-                key={step.label}
-                to={step.to}
-                className="flex items-center gap-2.5 rounded-lg border p-3 text-sm transition-colors hover:bg-accent"
-              >
-                <CheckCircle2
-                  className={
-                    step.done
-                      ? "h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                      : "h-4 w-4 shrink-0 text-muted-foreground/40"
-                  }
-                  aria-hidden="true"
-                />
-                <span className="font-medium">{step.label}</span>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      ) : null}
-    </div>
+    </PageTransition>
   );
 }
