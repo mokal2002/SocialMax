@@ -156,7 +156,7 @@ export function OverviewPage({
       {/* Key Metrics */}
       <StaggerGrid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StaggerItem>
-          <Card className="card-interactive h-full">
+          <Card className="h-full transition-colors hover:border-primary/40">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Connected Accounts
@@ -180,7 +180,7 @@ export function OverviewPage({
         </StaggerItem>
 
         <StaggerItem>
-          <Card className="card-interactive h-full">
+          <Card className="h-full transition-colors hover:border-primary/40">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Scheduled Posts
@@ -201,7 +201,7 @@ export function OverviewPage({
         </StaggerItem>
 
         <StaggerItem>
-          <Card className="card-interactive h-full">
+          <Card className="h-full transition-colors hover:border-primary/40">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Published Posts
@@ -218,7 +218,7 @@ export function OverviewPage({
         </StaggerItem>
 
         <StaggerItem>
-          <Card className="card-interactive h-full">
+          <Card className="h-full transition-colors hover:border-primary/40">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 AI Studio
@@ -323,7 +323,7 @@ export function OverviewPage({
         </Card>
 
         <div className="space-y-6 lg:col-span-5">
-          <Card className="bg-stitch-hero border-primary/25">
+          <Card className="border-primary/25 bg-accent/30">
             <CardHeader>
               <div className="mb-1">
                 <Badge variant="accent">

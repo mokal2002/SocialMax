@@ -73,9 +73,9 @@ export function AuthPage({ health }: AuthPageProps) {
   const mongoDisconnected = health?.dependencies.mongodb.status === "disconnected";
 
   return (
-    <div className="bg-stitch-canvas grid min-h-dvh lg:grid-cols-2">
+    <div className="grid min-h-dvh bg-background lg:grid-cols-2">
       <div className="flex flex-col justify-center px-4 py-10 text-foreground sm:px-8 lg:px-12">
-        <div className="animate-fade-in mx-auto w-full max-w-md space-y-6">
+        <div className="mx-auto w-full max-w-md space-y-6">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground shadow-sm ring-4 ring-primary/15">
               SM
@@ -277,7 +277,7 @@ export function AuthPage({ health }: AuthPageProps) {
         </div>
       </div>
 
-      <div className="bg-stitch-hero relative hidden flex-col justify-between overflow-hidden border-l border-border/70 p-12 lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden border-l border-border/70 bg-muted/40 p-12 lg:flex">
         <div className="flex items-center gap-2.5 text-sm font-semibold">
           <span className="h-2 w-2 rounded-full bg-primary" />
           <span>SocialMax Command</span>
