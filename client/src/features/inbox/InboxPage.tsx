@@ -9,6 +9,7 @@ import { Card, CardContent } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Input } from "../../components/ui/input";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -68,27 +69,25 @@ export function InboxPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Unified Inbox</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Comments, mentions, and messages from connected channels.
-          </p>
-        </div>
-
-        <Select value={platformFilter} onValueChange={setPlatformFilter}>
-          <SelectTrigger aria-label="Filter inbox by platform" className="w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All platforms</SelectItem>
-            <SelectItem value="instagram">Instagram</SelectItem>
-            <SelectItem value="facebook_page">Facebook Pages</SelectItem>
-            <SelectItem value="linkedin">LinkedIn</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Engage & Automate"
+        title="Unified Inbox"
+        description="Comments, mentions, and messages from connected channels."
+        actions={
+          <Select value={platformFilter} onValueChange={setPlatformFilter}>
+            <SelectTrigger aria-label="Filter inbox by platform" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All platforms</SelectItem>
+              <SelectItem value="instagram">Instagram</SelectItem>
+              <SelectItem value="facebook_page">Facebook Pages</SelectItem>
+              <SelectItem value="linkedin">LinkedIn</SelectItem>
+            </SelectContent>
+          </Select>
+        }
+      />
 
       {!hasLiveItems ? (
         <DemoBanner

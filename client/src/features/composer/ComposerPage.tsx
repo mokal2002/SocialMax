@@ -44,6 +44,7 @@ import {
 } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { Separator } from "../../components/ui/separator";
 import { Skeleton } from "../../components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs";
@@ -509,12 +510,13 @@ export function ComposerPage() {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header & Workflow Status */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Create Post</h1>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Create & Plan"
+        title="Create Post"
+        description="Write, refine with AI, attach media, preview per platform, and schedule in one place."
+        badge={
+          <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant={editingPostStatus === "approved" ? "success" : "secondary"}>
               {editingPostStatus === "new" ? "New Draft" : editingPostStatus}
             </Badge>
@@ -524,29 +526,27 @@ export function ComposerPage() {
               <Badge variant="success">Saved</Badge>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Write, refine with AI, attach media, preview per platform, and schedule in one place.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={resetComposer}>
-            <Plus />
-            <span>New Post</span>
-          </Button>
-          {canEdit ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setAiSheetOpen(true)}
-            >
-              <Sparkles className="text-primary" />
-              <span>AI Assistant</span>
+        }
+        actions={
+          <>
+            <Button type="button" variant="outline" size="sm" onClick={resetComposer}>
+              <Plus />
+              <span>New Post</span>
             </Button>
-          ) : null}
-        </div>
-      </div>
+            {canEdit ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setAiSheetOpen(true)}
+              >
+                <Sparkles className="text-primary" />
+                <span>AI Assistant</span>
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       {/* Main Unified Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">

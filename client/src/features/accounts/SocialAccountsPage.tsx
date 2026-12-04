@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Dialog,
   DialogContent,
@@ -85,23 +86,22 @@ export function SocialAccountsPage() {
   const providers = accountsQuery.data?.providers ?? [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Social Accounts</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Connect channels via OAuth 2.0. Credentials stay encrypted on the server.
-          </p>
-        </div>
-        {canManage ? (
-          <Button asChild variant="outline" size="sm">
-            <Link to="/settings">
-              <KeyRound />
-              <span>Configure App Keys</span>
-            </Link>
-          </Button>
-        ) : null}
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Workspace"
+        title="Social Accounts"
+        description="Connect channels via OAuth 2.0. Credentials stay encrypted on the server."
+        actions={
+          canManage ? (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/settings">
+                <KeyRound />
+                <span>Configure App Keys</span>
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
 
       <DemoBanner
         description="Only configured providers can connect live accounts. Toggle Demo Preview to inspect sample connected cards."

@@ -42,6 +42,16 @@ interface SidebarProps {
   onCloseMobile: () => void;
 }
 
+const NAV_GROUPS: Array<{
+  label: string;
+  items: ReadonlyArray<(typeof NAVIGATION_ITEMS)[number]["id"]>;
+}> = [
+  { label: "Workspace", items: ["overview", "accounts"] },
+  { label: "Create & Plan", items: ["composer", "ai-studio", "calendar", "media"] },
+  { label: "Engage & Automate", items: ["inbox", "analytics", "automations"] },
+  { label: "System", items: ["settings"] },
+];
+
 function SidebarNavContent({
   collapsed,
   onNavigate,
@@ -62,7 +72,7 @@ function SidebarNavContent({
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground shadow-xs ring-1 ring-primary/20">
             SM
           </div>
           {!collapsed ? (
@@ -86,53 +96,81 @@ function SidebarNavContent({
         ) : null}
       </div>
 
-      <nav aria-label="Primary navigation" className="flex-1 space-y-1 overflow-y-auto p-2.5">
-        {NAVIGATION_ITEMS.map((item) => {
-          const Icon = NAV_ICON_MAP[item.id];
-          const isAi = item.id === "ai-studio";
+      <nav aria-label="Primary navigation" className="flex-1 space-y-4 overflow-y-auto p-2.5">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-1">
+            {!collapsed ? (
+              <div className="px-2.5 pt-1 pb-0.5 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
+                {group.label}
+              </div>
+            ) : null}
+            {group.items.map((itemId) => {
+              const item = NAVIGATION_ITEMS.find((entry) => entry.id === itemId);
+              if (!item) return null;
+              const Icon = NAV_ICON_MAP[item.id];
+              const isAi = item.id === "ai-studio";
 
-          const link = (
-            <NavLink
-              key={item.id}
-              to={item.path}
-              end={item.path === "/"}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  "group flex items-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  collapsed ? "justify-center" : "justify-between",
-                  isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-                )
+              const link = (
+                <NavLink
+                  key={item.id}
+                  to={item.path}
+                  end={item.path === "/"}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      "group relative flex items-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      collapsed ? "justify-center" : "justify-between",
+                      isActive
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold shadow-2xs"
+                        : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && !collapsed ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-primary"
+                        />
+                      ) : null}
+                      <span className="flex items-center gap-2.5">
+                        <Icon
+                          className={cn(
+                            "h-4 w-4 shrink-0 transition-colors",
+                            isActive
+                              ? "text-primary"
+                              : isAi
+                                ? "text-primary/80 group-hover:text-primary"
+                                : "text-muted-foreground group-hover:text-foreground",
+                          )}
+                          aria-hidden="true"
+                        />
+                        {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                      </span>
+                      {!collapsed && isAi ? (
+                        <Badge variant="accent" className="px-1.5 py-0 text-[10px]">
+                          AI
+                        </Badge>
+                      ) : null}
+                    </>
+                  )}
+                </NavLink>
+              );
+
+              if (collapsed) {
+                return (
+                  <Tooltip key={item.id} delayDuration={150}>
+                    <TooltipTrigger asChild>{link}</TooltipTrigger>
+                    <TooltipContent side="right">{item.label}</TooltipContent>
+                  </Tooltip>
+                );
               }
-            >
-              <span className="flex items-center gap-2.5">
-                <Icon
-                  className={cn("h-4 w-4 shrink-0", isAi && "text-primary")}
-                  aria-hidden="true"
-                />
-                {!collapsed ? <span className="truncate">{item.label}</span> : null}
-              </span>
-              {!collapsed && isAi ? (
-                <Badge variant="accent" className="px-1.5 py-0 text-[10px]">
-                  AI
-                </Badge>
-              ) : null}
-            </NavLink>
-          );
 
-          if (collapsed) {
-            return (
-              <Tooltip key={item.id} delayDuration={150}>
-                <TooltipTrigger asChild>{link}</TooltipTrigger>
-                <TooltipContent side="right">{item.label}</TooltipContent>
-              </Tooltip>
-            );
-          }
-
-          return link;
-        })}
+              return link;
+            })}
+          </div>
+        ))}
       </nav>
 
       {showCollapseToggle && collapsed && onToggleCollapse ? (

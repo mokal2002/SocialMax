@@ -17,6 +17,7 @@ import {
 } from "../../components/ui/dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Input } from "../../components/ui/input";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -122,13 +123,12 @@ export function AutomationsPage() {
   const runs = automationsQuery.data?.runs ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Automations</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Rule-based content workflows with human approval enabled by default.
-        </p>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Engage & Automate"
+        title="Automations"
+        description="Rule-based content workflows with human approval enabled by default."
+      />
 
       {canEdit ? (
         <Card>

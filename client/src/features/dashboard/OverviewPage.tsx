@@ -26,6 +26,7 @@ import {
 } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   fetchAiStatus,
   fetchDriveStatus,
@@ -101,31 +102,27 @@ export function OverviewPage({
     !health?.dependencies.queue.durable;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-            {activeWorkspace ? <Badge variant="secondary">{activeWorkspace.name}</Badge> : null}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage upcoming posts, connected channels, and AI content workflows.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-            <RefreshCw className={isLoading ? "animate-spin" : ""} />
-            <span>Refresh</span>
-          </Button>
-          <Button asChild size="sm">
-            <Link to="/composer">
-              <PenSquare />
-              <span>Create Post</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Workspace"
+        title="Overview"
+        description="Manage upcoming posts, connected channels, and AI content workflows."
+        badge={activeWorkspace ? <Badge variant="secondary">{activeWorkspace.name}</Badge> : null}
+        actions={
+          <>
+            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              <RefreshCw className={isLoading ? "motion-safe:animate-spin" : ""} />
+              <span>Refresh</span>
+            </Button>
+            <Button asChild size="sm">
+              <Link to="/composer">
+                <PenSquare />
+                <span>Create Post</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {health?.demoModeEnabled ? (
         <DemoBanner

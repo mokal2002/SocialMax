@@ -7,6 +7,7 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -83,25 +84,21 @@ export function CalendarPage() {
   const posts = calendarQuery.data ?? [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Content Calendar</h1>
-            <Badge variant="secondary">Timezone: {timezone}</Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Drag posts between days in Week or Month view to reschedule.
-          </p>
-        </div>
-
-        <Button asChild size="sm" className="self-start">
-          <Link to="/composer">
-            <PenSquare />
-            <span>New Post</span>
-          </Link>
-        </Button>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Create & Plan"
+        title="Content Calendar"
+        description="Drag posts between days in Week or Month view to reschedule."
+        badge={<Badge variant="secondary">Timezone: {timezone}</Badge>}
+        actions={
+          <Button asChild size="sm">
+            <Link to="/composer">
+              <PenSquare />
+              <span>New Post</span>
+            </Link>
+          </Button>
+        }
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={view} onValueChange={(v) => setView(v as "month" | "week" | "list")}>

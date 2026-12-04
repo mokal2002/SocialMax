@@ -72,17 +72,17 @@ export function AuthPage({ health }: AuthPageProps) {
   const mongoDisconnected = health?.dependencies.mongodb.status === "disconnected";
 
   return (
-    <div className="flex min-h-dvh flex-col justify-center bg-background px-4 py-10 text-foreground sm:px-6">
-      <div className="mx-auto w-full max-w-md space-y-6">
+    <div className="bg-grid-subtle flex min-h-dvh flex-col justify-center bg-background px-4 py-10 text-foreground sm:px-6">
+      <div className="animate-fade-in mx-auto w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-sm">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground shadow-sm ring-4 ring-primary/10">
             SM
           </div>
           <h1 className="mt-4 text-2xl font-semibold tracking-tight">
             {mode === "login" ? "Sign in to SocialMax" : "Create your SocialMax account"}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            AI-powered multi-tenant social media management.
+            Unified AI publishing, scheduling, and analytics for modern teams.
           </p>
         </div>
 

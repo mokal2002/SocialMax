@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/ca
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -207,42 +208,40 @@ export function AiStudioPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">AI Studio</h1>
-            <Badge variant={anyProviderConfigured ? "success" : "warning"}>
-              {anyProviderConfigured
-                ? `Provider: ${providerStatus?.defaultProvider}`
-                : "Setup Required"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Generate editable copy, hashtags, and visuals aligned to your brand voice.
-          </p>
-        </div>
-
-        <Tabs
-          value={studioMode}
-          onValueChange={(v) => {
-            setStudioMode(v as StudioMode);
-            setErrorMsg(null);
-          }}
-        >
-          <TabsList>
-            <TabsTrigger value="text" className="gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" /> Text Copy
-            </TabsTrigger>
-            <TabsTrigger value="image" className="gap-1.5">
-              <ImageIcon className="h-3.5 w-3.5" /> Image
-            </TabsTrigger>
-            <TabsTrigger value="video" className="gap-1.5">
-              <Film className="h-3.5 w-3.5" /> Video
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Create & Plan"
+        title="AI Studio"
+        description="Generate editable copy, hashtags, and visuals aligned to your brand voice."
+        badge={
+          <Badge variant={anyProviderConfigured ? "success" : "warning"}>
+            {anyProviderConfigured
+              ? `Provider: ${providerStatus?.defaultProvider}`
+              : "Setup Required"}
+          </Badge>
+        }
+        actions={
+          <Tabs
+            value={studioMode}
+            onValueChange={(v) => {
+              setStudioMode(v as StudioMode);
+              setErrorMsg(null);
+            }}
+          >
+            <TabsList>
+              <TabsTrigger value="text" className="gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" /> Text Copy
+              </TabsTrigger>
+              <TabsTrigger value="image" className="gap-1.5">
+                <ImageIcon className="h-3.5 w-3.5" /> Image
+              </TabsTrigger>
+              <TabsTrigger value="video" className="gap-1.5">
+                <Film className="h-3.5 w-3.5" /> Video
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        }
+      />
 
       {!anyProviderConfigured && studioMode !== "video" ? (
         <DemoBanner

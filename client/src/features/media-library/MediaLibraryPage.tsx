@@ -28,6 +28,7 @@ import {
 } from "../../components/ui/dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Input } from "../../components/ui/input";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -160,71 +161,69 @@ export function MediaLibraryPage() {
   const assets = mediaQuery.data ?? [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Media Library</h1>
-            <Badge variant={drive?.connected ? "success" : "warning"}>
-              {drive?.connected
-                ? "Google Drive Connected"
-                : drive?.status === "revoked"
-                  ? "Drive Reconnect Required"
-                  : "Google Drive: Not Connected"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Private workspace media archive. Files are never shared publicly by default.
-          </p>
-        </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Create & Plan"
+        title="Media Library"
+        description="Private workspace media archive. Files are never shared publicly by default."
+        badge={
+          <Badge variant={drive?.connected ? "success" : "warning"}>
+            {drive?.connected
+              ? "Google Drive Connected"
+              : drive?.status === "revoked"
+                ? "Drive Reconnect Required"
+                : "Google Drive: Not Connected"}
+          </Badge>
+        }
+        actions={
+          <>
+            {canEdit ? (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
+                  onChange={(e) => void handleFileUpload(e)}
+                  className="sr-only"
+                  id="media-upload-input"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={uploading}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload />
+                  <span>{uploading ? "Uploading..." : "Upload Media"}</span>
+                </Button>
+              </>
+            ) : null}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {canEdit ? (
-            <>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
-                onChange={(e) => void handleFileUpload(e)}
-                className="sr-only"
-                id="media-upload-input"
-              />
+            <div className="inline-flex rounded-lg border bg-card p-1">
               <Button
                 type="button"
-                size="sm"
-                disabled={uploading}
-                onClick={() => fileInputRef.current?.click()}
+                size="icon"
+                variant={layout === "grid" ? "default" : "ghost"}
+                onClick={() => setLayout("grid")}
+                aria-label="Grid view"
+                className="h-7 w-7"
               >
-                <Upload />
-                <span>{uploading ? "Uploading..." : "Upload Media"}</span>
+                <Grid className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
-            </>
-          ) : null}
-
-          <div className="inline-flex rounded-lg border bg-card p-1">
-            <Button
-              type="button"
-              size="icon"
-              variant={layout === "grid" ? "default" : "ghost"}
-              onClick={() => setLayout("grid")}
-              aria-label="Grid view"
-              className="h-7 w-7"
-            >
-              <Grid className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant={layout === "list" ? "default" : "ghost"}
-              onClick={() => setLayout("list")}
-              aria-label="List view"
-              className="h-7 w-7"
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      </div>
+              <Button
+                type="button"
+                size="icon"
+                variant={layout === "list" ? "default" : "ghost"}
+                onClick={() => setLayout("list")}
+                aria-label="List view"
+                className="h-7 w-7"
+              >
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            </div>
+          </>
+        }
+      />
 
       <Card>
         <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">

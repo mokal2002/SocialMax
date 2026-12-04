@@ -13,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Card,
   CardContent,
@@ -167,21 +168,17 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Workspace Settings</h1>
-            <Badge variant="accent" className="capitalize">
-              {activeWorkspace.role}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage workspace profile, brand voice guidelines, API credentials, team roles, and audit
-            logs.
-          </p>
-        </div>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="System"
+        title="Workspace Settings"
+        description="Manage workspace profile, brand voice guidelines, API credentials, team roles, and audit logs."
+        badge={
+          <Badge variant="accent" className="capitalize">
+            {activeWorkspace.role}
+          </Badge>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

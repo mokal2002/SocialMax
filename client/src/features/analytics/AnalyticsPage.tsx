@@ -22,6 +22,7 @@ import {
 } from "../../components/ui/card";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { PageHeader } from "../../components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -64,54 +65,52 @@ export function AnalyticsPage() {
   const axisStroke = resolvedTheme === "dark" ? "#94a3b8" : "#64748b";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight">Analytics</h1>
-            <Badge variant={hasLiveSnapshots ? "success" : showDemo ? "accent" : "secondary"}>
-              {hasLiveSnapshots
-                ? `Live (${snapshots[0]?.source})`
-                : showDemo
-                  ? "Demo Snapshot"
-                  : "No Live Data"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Performance snapshots with source attribution and CSV export.
-          </p>
-        </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Engage & Automate"
+        title="Analytics"
+        description="Performance snapshots with source attribution and CSV export."
+        badge={
+          <Badge variant={hasLiveSnapshots ? "success" : showDemo ? "accent" : "secondary"}>
+            {hasLiveSnapshots
+              ? `Live (${snapshots[0]?.source})`
+              : showDemo
+                ? "Demo Snapshot"
+                : "No Live Data"}
+          </Badge>
+        }
+        actions={
+          <>
+            <Select value={providerFilter} onValueChange={setProviderFilter}>
+              <SelectTrigger aria-label="Filter analytics by platform" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All platforms</SelectItem>
+                <SelectItem value="instagram">Instagram</SelectItem>
+                <SelectItem value="facebook_page">Facebook Pages</SelectItem>
+                <SelectItem value="linkedin">LinkedIn</SelectItem>
+                <SelectItem value="youtube">YouTube</SelectItem>
+              </SelectContent>
+            </Select>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={providerFilter} onValueChange={setProviderFilter}>
-            <SelectTrigger aria-label="Filter analytics by platform" className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All platforms</SelectItem>
-              <SelectItem value="instagram">Instagram</SelectItem>
-              <SelectItem value="facebook_page">Facebook Pages</SelectItem>
-              <SelectItem value="linkedin">LinkedIn</SelectItem>
-              <SelectItem value="youtube">YouTube</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {workspaceId && hasLiveSnapshots ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/v1/workspaces/${workspaceId}/analytics/export.csv`}>
-                <Download />
-                <span>Export CSV</span>
-              </a>
+            {workspaceId && hasLiveSnapshots ? (
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/v1/workspaces/${workspaceId}/analytics/export.csv`}>
+                  <Download />
+                  <span>Export CSV</span>
+                </a>
+              </Button>
+            ) : null}
+            <Button asChild size="sm">
+              <Link to="/composer">
+                <PenSquare />
+                <span>Create Post</span>
+              </Link>
             </Button>
-          ) : null}
-          <Button asChild size="sm">
-            <Link to="/composer">
-              <PenSquare />
-              <span>Create Post</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {!hasLiveSnapshots ? (
         <DemoBanner
