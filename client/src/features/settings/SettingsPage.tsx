@@ -15,6 +15,7 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -181,224 +182,241 @@ export function SettingsPage() {
         }
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Workspace & Brand Voice</CardTitle>
-            <CardDescription>
-              {canManage
-                ? "Changes apply across this workspace and guide AI Studio outputs."
-                : "Only Owners and Admins can modify workspace settings."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={workspaceForm.handleSubmit(onSaveWorkspace)} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="ws-name">Workspace Name</Label>
-                <Input id="ws-name" disabled={!canManage} {...workspaceForm.register("name")} />
-              </div>
+      <Tabs defaultValue="general" className="space-y-6">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 sm:w-fit">
+          <TabsTrigger value="general">General &amp; Brand</TabsTrigger>
+          <TabsTrigger value="integrations">API &amp; OAuth Keys</TabsTrigger>
+          <TabsTrigger value="team">Team &amp; Roles</TabsTrigger>
+          {canManage ? <TabsTrigger value="audit">Audit Log</TabsTrigger> : null}
+        </TabsList>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ws-timezone">Timezone (IANA)</Label>
-                <Input
-                  id="ws-timezone"
-                  disabled={!canManage}
-                  placeholder="UTC or America/New_York"
-                  {...workspaceForm.register("timezone")}
-                />
-              </div>
+        <TabsContent value="general" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Workspace & Brand Voice</CardTitle>
+              <CardDescription>
+                {canManage
+                  ? "Changes apply across this workspace and guide AI Studio outputs."
+                  : "Only Owners and Admins can modify workspace settings."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={workspaceForm.handleSubmit(onSaveWorkspace)} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ws-name">Workspace Name</Label>
+                  <Input id="ws-name" disabled={!canManage} {...workspaceForm.register("name")} />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ws-voice">Brand Voice</Label>
-                <Input
-                  id="ws-voice"
-                  disabled={!canManage}
-                  placeholder="e.g. Clear, authoritative, approachable"
-                  {...workspaceForm.register("brandVoice")}
-                />
-              </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ws-timezone">Timezone (IANA)</Label>
+                  <Input
+                    id="ws-timezone"
+                    disabled={!canManage}
+                    placeholder="UTC or America/New_York"
+                    {...workspaceForm.register("timezone")}
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ws-guidelines">Content Guidelines</Label>
-                <Textarea
-                  id="ws-guidelines"
-                  rows={3}
-                  disabled={!canManage}
-                  placeholder="Topics to avoid, formatting conventions, CTA style..."
-                  {...workspaceForm.register("brandGuidelines")}
-                />
-              </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ws-voice">Brand Voice</Label>
+                  <Input
+                    id="ws-voice"
+                    disabled={!canManage}
+                    placeholder="e.g. Clear, authoritative, approachable"
+                    {...workspaceForm.register("brandVoice")}
+                  />
+                </div>
 
-              {canManage ? (
-                <Button type="submit" disabled={workspaceForm.formState.isSubmitting}>
-                  {workspaceForm.formState.isSubmitting ? "Saving..." : "Save Workspace"}
-                </Button>
-              ) : null}
-            </form>
-          </CardContent>
-        </Card>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ws-guidelines">Content Guidelines</Label>
+                  <Textarea
+                    id="ws-guidelines"
+                    rows={3}
+                    disabled={!canManage}
+                    placeholder="Topics to avoid, formatting conventions, CTA style..."
+                    {...workspaceForm.register("brandGuidelines")}
+                  />
+                </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Team Members & Roles</CardTitle>
-            <CardDescription>
-              Role-based access control enforced on every server endpoint.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {canManage ? (
-              <form
-                onSubmit={inviteForm.handleSubmit(onInviteMember)}
-                className="flex flex-col gap-2 sm:flex-row"
-              >
-                <Input
-                  type="email"
-                  placeholder="teammate@company.com"
-                  className="flex-1"
-                  {...inviteForm.register("email")}
-                />
-                <Select
-                  value={inviteForm.watch("role")}
-                  onValueChange={(v) =>
-                    inviteForm.setValue("role", v as "admin" | "editor" | "viewer")
-                  }
-                >
-                  <SelectTrigger aria-label="Member role" className="w-full sm:w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="editor">Editor</SelectItem>
-                    <SelectItem value="viewer">Viewer</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button type="submit" disabled={inviteForm.formState.isSubmitting}>
-                  <UserPlus />
-                  <span>Add</span>
-                </Button>
+                {canManage ? (
+                  <Button type="submit" disabled={workspaceForm.formState.isSubmitting}>
+                    {workspaceForm.formState.isSubmitting ? "Saving..." : "Save Workspace"}
+                  </Button>
+                ) : null}
               </form>
-            ) : null}
+            </CardContent>
+          </Card>
 
-            <div className="space-y-2.5">
-              {membersQuery.isLoading ? (
-                <Skeleton className="h-14 w-full" />
-              ) : (
-                (membersQuery.data ?? []).map((member) => (
-                  <div
-                    key={member.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+          {activeWorkspace.role === "owner" ? (
+            <Card className="border-destructive/40 bg-destructive/5">
+              <CardHeader>
+                <CardTitle className="text-destructive">Privacy & Data Deletion</CardTitle>
+                <CardDescription>
+                  Permanently delete this workspace and all associated posts, media metadata,
+                  encrypted credentials, AI jobs, automations, and audit logs.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setDeleteWorkspaceModalOpen(true)}
+                >
+                  Delete Workspace & All Data
+                </Button>
+              </CardContent>
+            </Card>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="team">
+          <Card>
+            <CardHeader>
+              <CardTitle>Team Members & Roles</CardTitle>
+              <CardDescription>
+                Role-based access control enforced on every server endpoint.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {canManage ? (
+                <form
+                  onSubmit={inviteForm.handleSubmit(onInviteMember)}
+                  className="flex flex-col gap-2 sm:flex-row"
+                >
+                  <Input
+                    type="email"
+                    placeholder="teammate@company.com"
+                    className="flex-1"
+                    {...inviteForm.register("email")}
+                  />
+                  <Select
+                    value={inviteForm.watch("role")}
+                    onValueChange={(v) =>
+                      inviteForm.setValue("role", v as "admin" | "editor" | "viewer")
+                    }
                   >
-                    <div>
-                      <div className="font-medium">{member.name}</div>
-                      <div className="text-xs text-muted-foreground">{member.email}</div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {member.role === "owner" || !canManage ? (
-                        <Badge variant="secondary" className="capitalize">
-                          {member.role}
-                        </Badge>
-                      ) : (
-                        <>
-                          <Select
-                            value={member.role}
-                            onValueChange={(v) =>
-                              void handleRoleChange(member.id, v as "admin" | "editor" | "viewer")
-                            }
-                          >
-                            <SelectTrigger
-                              aria-label={`Role for ${member.name}`}
-                              className="h-8 w-28 text-xs"
+                    <SelectTrigger aria-label="Member role" className="w-full sm:w-32">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="editor">Editor</SelectItem>
+                      <SelectItem value="viewer">Viewer</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button type="submit" disabled={inviteForm.formState.isSubmitting}>
+                    <UserPlus />
+                    <span>Add</span>
+                  </Button>
+                </form>
+              ) : null}
+
+              <div className="space-y-2.5">
+                {membersQuery.isLoading ? (
+                  <Skeleton className="h-14 w-full" />
+                ) : (
+                  (membersQuery.data ?? []).map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                    >
+                      <div>
+                        <div className="font-medium">{member.name}</div>
+                        <div className="text-xs text-muted-foreground">{member.email}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {member.role === "owner" || !canManage ? (
+                          <Badge variant="secondary" className="capitalize">
+                            {member.role}
+                          </Badge>
+                        ) : (
+                          <>
+                            <Select
+                              value={member.role}
+                              onValueChange={(v) =>
+                                void handleRoleChange(member.id, v as "admin" | "editor" | "viewer")
+                              }
                             >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="admin">admin</SelectItem>
-                              <SelectItem value="editor">editor</SelectItem>
-                              <SelectItem value="viewer">viewer</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setMemberToRemove(member)}
-                            aria-label={`Remove ${member.name}`}
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        </>
-                      )}
+                              <SelectTrigger
+                                aria-label={`Role for ${member.name}`}
+                                className="h-8 w-28 text-xs"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="admin">admin</SelectItem>
+                                <SelectItem value="editor">editor</SelectItem>
+                                <SelectItem value="viewer">viewer</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => setMemberToRemove(member)}
+                              aria-label={`Remove ${member.name}`}
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      <IntegrationsConfigSection
-        workspaceId={workspaceId}
-        canManage={canManage}
-        onSuccess={(msg) => toast.success(msg)}
-        onError={(msg) => toast.error(msg)}
-      />
+        <TabsContent value="integrations">
+          <IntegrationsConfigSection
+            workspaceId={workspaceId}
+            canManage={canManage}
+            onSuccess={(msg) => toast.success(msg)}
+            onError={(msg) => toast.error(msg)}
+          />
+        </TabsContent>
 
-      {canManage ? (
-        <Card>
-          <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-            <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
-            <CardTitle>Workspace Audit Log</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {(auditLogsQuery.data ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">No audit events recorded yet.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Action</TableHead>
-                    <TableHead className="text-right">Timestamp</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(auditLogsQuery.data ?? []).map((log) => (
-                    <TableRow key={log.id}>
-                      <TableCell className="font-mono text-xs font-medium">{log.action}</TableCell>
-                      <TableCell className="text-right text-xs text-muted-foreground">
-                        {new Date(log.createdAt).toLocaleString()}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {activeWorkspace.role === "owner" ? (
-        <Card className="border-destructive/40 bg-destructive/5">
-          <CardHeader>
-            <CardTitle className="text-destructive">Privacy & Data Deletion</CardTitle>
-            <CardDescription>
-              Permanently delete this workspace and all associated posts, media metadata, encrypted
-              credentials, AI jobs, automations, and audit logs.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={() => setDeleteWorkspaceModalOpen(true)}
-            >
-              Delete Workspace & All Data
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
+        {canManage ? (
+          <TabsContent value="audit">
+            <Card>
+              <CardHeader className="flex flex-row items-center gap-2 space-y-0">
+                <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
+                <CardTitle>Workspace Audit Log</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {(auditLogsQuery.data ?? []).length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No audit events recorded yet.</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Action</TableHead>
+                        <TableHead className="text-right">Timestamp</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {(auditLogsQuery.data ?? []).map((log) => (
+                        <TableRow key={log.id}>
+                          <TableCell className="font-mono text-xs font-medium">
+                            {log.action}
+                          </TableCell>
+                          <TableCell className="text-right text-xs text-muted-foreground">
+                            {new Date(log.createdAt).toLocaleString()}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        ) : null}
+      </Tabs>
 
       <Dialog
         open={Boolean(memberToRemove)}

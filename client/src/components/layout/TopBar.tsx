@@ -12,7 +12,6 @@ import {
   Check,
   ChevronDown,
   LogOut,
-  Menu,
   Monitor,
   Moon,
   Plus,
@@ -20,10 +19,27 @@ import {
   Settings as SettingsIcon,
   Sun,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "../../features/auth/useAuth";
 import { useTheme } from "../../hooks/useTheme";
 import {
@@ -48,12 +64,12 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 
 interface TopBarProps {
-  onOpenMobileMenu: () => void;
   health?: HealthResponse;
 }
 
-export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
+export function TopBar({ health }: TopBarProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const { user, workspaces, activeWorkspace, setActiveWorkspaceId, refreshSession, logout } =
     useAuth();
@@ -66,7 +82,7 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
   });
   const unreadCount = (notificationsQuery.data ?? []).filter((n) => !n.readAt).length;
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [commandOpen, setCommandOpen] = useState(false);
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
@@ -77,20 +93,21 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
     defaultValues: { name: "", timezone: "UTC", brandVoice: "", brandGuidelines: "" },
   });
 
-  const matchingRoutes = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
-    return NAVIGATION_ITEMS.filter((item) => item.label.toLowerCase().includes(q));
-  }, [searchQuery]);
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const firstMatch = matchingRoutes[0];
-    if (firstMatch) {
-      navigate(firstMatch.path);
-      setSearchQuery("");
-    }
-  };
+  const activeNavItem =
+    NAVIGATION_ITEMS.find((item) =>
+      item.path === "/" ? pathname === "/" : pathname.startsWith(item.path),
+    ) ?? NAVIGATION_ITEMS[0];
 
   const handleCreateWorkspace = async (values: CreateWorkspaceInput) => {
     setCreateError(null);
@@ -122,22 +139,13 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
     <>
       <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background/80 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={onOpenMobileMenu}
-            aria-label="Open navigation menu"
-            aria-controls="mobile-nav-drawer"
-            className="lg:hidden"
-          >
-            <Menu className="h-4 w-4" aria-hidden="true" />
-          </Button>
+          <SidebarTrigger className="-ml-1" aria-label="Toggle navigation menu" />
+          <Separator orientation="vertical" className="hidden h-4 sm:block" />
 
           {/* Workspace Switcher Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-9 max-w-[200px] gap-2 px-2.5 sm:max-w-[240px]">
+              <Button variant="outline" className="h-9 max-w-[180px] gap-2 px-2.5 sm:max-w-[220px]">
                 <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span className="truncate text-sm font-medium">
                   {activeWorkspace?.name ?? "Select workspace"}
@@ -171,42 +179,33 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Module Quick Jump */}
-          <form onSubmit={handleSearchSubmit} className="relative hidden w-64 md:block xl:w-80">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Jump to page..."
-              aria-label="Jump to module"
-              className="pl-8"
-            />
-            {matchingRoutes.length > 0 ? (
-              <div className="absolute top-full right-0 left-0 z-30 mt-1 rounded-lg border bg-popover p-1 shadow-md">
-                {matchingRoutes.map((route) => (
-                  <button
-                    key={route.id}
-                    type="button"
-                    onClick={() => {
-                      navigate(route.path);
-                      setSearchQuery("");
-                    }}
-                    className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-accent"
-                  >
-                    <span>{route.label}</span>
-                    <span className="text-xs text-muted-foreground">{route.path}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </form>
+          <Breadcrumb className="hidden xl:flex">
+            <BreadcrumbList>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage className="font-medium">{activeNavItem.label}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Official shadcn Command Quick Jump */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setCommandOpen(true)}
+            className="hidden h-8 w-44 justify-between px-2.5 text-xs text-muted-foreground md:inline-flex xl:w-56"
+          >
+            <span className="flex items-center gap-1.5">
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Jump to page...</span>
+            </span>
+            <kbd className="pointer-events-none rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+              Ctrl K
+            </kbd>
+          </Button>
           {/* System Status Pill (opens Diagnostics dialog) */}
           <button
             type="button"
@@ -306,6 +305,29 @@ export function TopBar({ onOpenMobileMenu, health }: TopBarProps) {
           </DropdownMenu>
         </div>
       </header>
+
+      {/* Official shadcn Command Quick Jump */}
+      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
+        <CommandInput placeholder="Search routes or modules..." />
+        <CommandList>
+          <CommandEmpty>No matching page found.</CommandEmpty>
+          <CommandGroup heading="Navigation">
+            {NAVIGATION_ITEMS.map((route) => (
+              <CommandItem
+                key={route.id}
+                value={`${route.label} ${route.path}`}
+                onSelect={() => {
+                  navigate(route.path);
+                  setCommandOpen(false);
+                }}
+              >
+                <span>{route.label}</span>
+                <span className="ml-auto text-xs text-muted-foreground">{route.path}</span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
 
       {/* Create Workspace Dialog */}
       <Dialog open={createWorkspaceOpen} onOpenChange={setCreateWorkspaceOpen}>

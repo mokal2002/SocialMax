@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
-import { Card, CardContent } from "../../components/ui/card";
+import { Calendar } from "../../components/ui/calendar";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -39,6 +40,7 @@ export function CalendarPage() {
   const timezone = activeWorkspace?.timezone || "UTC";
 
   const [view, setView] = useState<"month" | "week" | "list">("list");
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [providerFilter, setProviderFilter] = useState<string>("all");
   const [draggedPostId, setDraggedPostId] = useState<string | null>(null);
@@ -141,75 +143,93 @@ export function CalendarPage() {
         </div>
       </div>
 
-      {posts.length === 0 ? (
-        <EmptyState
-          icon={<CalendarDays className="h-5 w-5" />}
-          title="No posts match your calendar filters"
-          description="Create or schedule posts in the Composer to view them on your workspace calendar."
-          action={
-            <Button asChild size="sm">
-              <Link to="/composer">Create First Post</Link>
-            </Button>
-          }
-        />
-      ) : view === "list" ? (
-        <div className="space-y-3">
-          {posts.map((post) => (
-            <Card key={post.id}>
-              <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold">{post.title}</span>
-                    <Badge variant={post.status === "approved" ? "success" : "accent"}>
-                      {post.status}
-                    </Badge>
-                  </div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {post.variants.map((v) => v.provider).join(" · ")} ·{" "}
-                    {post.scheduledAt
-                      ? formatInTimezone(post.scheduledAt, timezone)
-                      : "Unscheduled"}
-                  </div>
-                </div>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/composer" state={{ loadPostId: post.id }}>
-                    Open in Composer
-                  </Link>
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <Card className="lg:col-span-4 xl:col-span-3">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">Jump to Date</CardTitle>
+          </CardHeader>
+          <CardContent className="flex justify-center p-3 pt-0">
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              className="rounded-md"
+            />
+          </CardContent>
+        </Card>
+
+        <div className="min-w-0 lg:col-span-8 xl:col-span-9">
+          {posts.length === 0 ? (
+            <EmptyState
+              icon={<CalendarDays className="h-5 w-5" />}
+              title="No posts match your calendar filters"
+              description="Create or schedule posts in the Composer to view them on your workspace calendar."
+              action={
+                <Button asChild size="sm">
+                  <Link to="/composer">Create First Post</Link>
                 </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
-          {upcomingDays.map((day) => {
-            const dayPosts = posts.filter((p) => p.scheduledAt?.slice(0, 10) === day.isoDate);
-            return (
-              <Card
-                key={day.key}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => void handleDropOnDay(day.isoDate)}
-                className="min-h-36 p-3"
-              >
-                <div className="text-xs font-semibold text-muted-foreground">{day.label}</div>
-                <div className="mt-2 space-y-1.5">
-                  {dayPosts.map((p) => (
-                    <div
-                      key={p.id}
-                      draggable
-                      onDragStart={() => setDraggedPostId(p.id)}
-                      className="cursor-grab rounded-lg border border-primary/25 bg-accent/60 p-2 text-xs"
-                    >
-                      <div className="truncate font-medium">{p.title}</div>
-                      <div className="mt-0.5 text-[10px] text-muted-foreground">{p.status}</div>
+              }
+            />
+          ) : view === "list" ? (
+            <div className="space-y-3">
+              {posts.map((post) => (
+                <Card key={post.id}>
+                  <CardContent className="flex flex-wrap items-center justify-between gap-2 p-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold">{post.title}</span>
+                        <Badge variant={post.status === "approved" ? "success" : "accent"}>
+                          {post.status}
+                        </Badge>
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {post.variants.map((v) => v.provider).join(" · ")} ·{" "}
+                        {post.scheduledAt
+                          ? formatInTimezone(post.scheduledAt, timezone)
+                          : "Unscheduled"}
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </Card>
-            );
-          })}
+                    <Button asChild variant="outline" size="sm">
+                      <Link to="/composer" state={{ loadPostId: post.id }}>
+                        Open in Composer
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+              {upcomingDays.map((day) => {
+                const dayPosts = posts.filter((p) => p.scheduledAt?.slice(0, 10) === day.isoDate);
+                return (
+                  <Card
+                    key={day.key}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => void handleDropOnDay(day.isoDate)}
+                    className="min-h-36 p-3"
+                  >
+                    <div className="text-xs font-semibold text-muted-foreground">{day.label}</div>
+                    <div className="mt-2 space-y-1.5">
+                      {dayPosts.map((p) => (
+                        <div
+                          key={p.id}
+                          draggable
+                          onDragStart={() => setDraggedPostId(p.id)}
+                          className="cursor-grab rounded-lg border border-primary/25 bg-accent/60 p-2 text-xs"
+                        >
+                          <div className="truncate font-medium">{p.title}</div>
+                          <div className="mt-0.5 text-[10px] text-muted-foreground">{p.status}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </PageTransition>
   );
 }

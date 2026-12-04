@@ -222,7 +222,11 @@ export function SocialAccountsPage() {
                       <Link2 />
                       <span>{provider.configured ? "Connect" : "Configure"}</span>
                     </Button>
-                  ) : null}
+                  ) : (
+                    <Badge variant="outline" className="text-[11px]">
+                      Adapter Pending
+                    </Badge>
+                  )}
                 </CardFooter>
               </Card>
             );

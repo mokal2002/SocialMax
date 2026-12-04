@@ -2,15 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BarChart3, Download, PenSquare } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import {
@@ -20,6 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "../../components/ui/chart";
 import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageTransition } from "../../components/ui/MotionPrimitives";
@@ -31,14 +31,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
-import { useTheme } from "../../hooks/useTheme";
 import { fetchWorkspaceAnalytics } from "../../lib/api";
 import { useAuth } from "../auth/useAuth";
 import { DEMO_ANALYTICS_SERIES } from "../demo/demoData";
 
+const analyticsChartConfig = {
+  impressions: {
+    label: "Impressions",
+    color: "var(--chart-1)",
+  },
+  engagements: {
+    label: "Engagements",
+    color: "var(--chart-2)",
+  },
+} satisfies ChartConfig;
+
 export function AnalyticsPage() {
   const { activeWorkspace } = useAuth();
-  const { resolvedTheme } = useTheme();
   const workspaceId = activeWorkspace?.id;
   const [providerFilter, setProviderFilter] = useState("all");
   const [showDemo, setShowDemo] = useState(false);
@@ -61,9 +70,6 @@ export function AnalyticsPage() {
     : showDemo
       ? DEMO_ANALYTICS_SERIES
       : [];
-
-  const gridStroke = resolvedTheme === "dark" ? "#262d3d" : "#e2e8f0";
-  const axisStroke = resolvedTheme === "dark" ? "#94a3b8" : "#64748b";
 
   return (
     <PageTransition className="space-y-6">
@@ -137,36 +143,39 @@ export function AnalyticsPage() {
             </Badge>
           </CardHeader>
           <CardContent>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-                  <XAxis dataKey="date" stroke={axisStroke} fontSize={12} />
-                  <YAxis stroke={axisStroke} fontSize={12} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: resolvedTheme === "dark" ? "#111827" : "#ffffff",
-                      borderColor: gridStroke,
-                      borderRadius: "0.5rem",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="impressions"
-                    stroke="#7c3aed"
-                    fill="#8b5cf6"
-                    fillOpacity={0.18}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="engagements"
-                    stroke="#4f46e5"
-                    fill="#6366f1"
-                    fillOpacity={0.22}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            <ChartContainer config={analyticsChartConfig} className="h-72 w-full">
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient id="fillImpressions" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--color-impressions)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--color-impressions)" stopOpacity={0.02} />
+                  </linearGradient>
+                  <linearGradient id="fillEngagements" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--color-engagements)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--color-engagements)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} fontSize={12} />
+                <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
+                <ChartLegend content={<ChartLegendContent />} />
+                <Area
+                  type="monotone"
+                  dataKey="impressions"
+                  stroke="var(--color-impressions)"
+                  fill="url(#fillImpressions)"
+                  strokeWidth={2}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="engagements"
+                  stroke="var(--color-engagements)"
+                  fill="url(#fillEngagements)"
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ChartContainer>
           </CardContent>
         </Card>
       ) : (
