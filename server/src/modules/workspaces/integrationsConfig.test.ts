@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
+import { env } from "../../config/env.js";
 import { WorkspaceIntegrationConfigModel } from "../../models/WorkspaceIntegrationConfig.js";
 
 describe("Workspace UI Integration Config API", () => {
@@ -103,12 +104,18 @@ describe("Workspace UI Integration Config API", () => {
     );
     expect(instagram.configured).toBe(true);
 
-    // Clearing secret removes it
-    const clearRes = await owner
-      .patch(`/api/v1/workspaces/${wsId}/integrations-config`)
-      .set("x-csrf-token", csrf)
-      .send({ geminiApiKey: null })
-      .expect(200);
-    expect(clearRes.body.config.ai.geminiApiKey.configured).toBe(false);
+    // Clearing secret removes it (verify without server env fallback)
+    const savedGeminiKey = env.GEMINI_API_KEY;
+    env.GEMINI_API_KEY = "";
+    try {
+      const clearRes = await owner
+        .patch(`/api/v1/workspaces/${wsId}/integrations-config`)
+        .set("x-csrf-token", csrf)
+        .send({ geminiApiKey: null })
+        .expect(200);
+      expect(clearRes.body.config.ai.geminiApiKey.configured).toBe(false);
+    } finally {
+      env.GEMINI_API_KEY = savedGeminiKey;
+    }
   });
 });

@@ -10,20 +10,49 @@ import {
   type AITextResponse,
 } from "./aiTextProvider.js";
 
+export interface GeminiGenAIClient {
+  models: {
+    generateContent(params: {
+      model: string;
+      contents: string;
+      config?: Record<string, unknown>;
+    }): Promise<{
+      text?: string;
+      usageMetadata?: {
+        promptTokenCount?: number;
+        candidatesTokenCount?: number;
+        totalTokenCount?: number;
+      };
+    }>;
+  };
+}
+
+function sanitizeProviderErrorMessage(message: string, apiKey: string): string {
+  let cleaned = message;
+  const trimmedKey = apiKey.trim();
+  if (trimmedKey) {
+    cleaned = cleaned.split(trimmedKey).join("[REDACTED]");
+  }
+  return cleaned.replace(/AIza[0-9A-Za-z\-_]{10,}/g, "[REDACTED]");
+}
+
 export class GeminiTextProvider implements AITextProvider {
   public readonly providerName = "gemini" as const;
   private readonly apiKey: string;
   private readonly modelName: string;
   private readonly timeoutMs: number;
+  private readonly client?: GeminiGenAIClient;
 
   constructor(
     apiKey: string = env.GEMINI_API_KEY,
     modelName: string = env.GEMINI_TEXT_MODEL,
     timeoutMs: number = env.AI_REQUEST_TIMEOUT_MS,
+    client?: GeminiGenAIClient,
   ) {
     this.apiKey = apiKey;
     this.modelName = modelName;
     this.timeoutMs = timeoutMs;
+    this.client = client;
   }
 
   isConfigured(): boolean {
@@ -39,7 +68,7 @@ export class GeminiTextProvider implements AITextProvider {
       );
     }
 
-    const ai = new GoogleGenAI({ apiKey: this.apiKey });
+    const ai = this.client ?? new GoogleGenAI({ apiKey: this.apiKey });
 
     const generatePromise = ai.models.generateContent({
       model: this.modelName,
@@ -85,8 +114,17 @@ export class GeminiTextProvider implements AITextProvider {
     try {
       const response = await Promise.race([generatePromise, timeoutPromise]);
       const rawText = response.text ?? "";
-      const parsedJson = JSON.parse(rawText) as unknown;
-      const result = AiTextResultSchema.parse(parsedJson);
+      let result: ReturnType<typeof AiTextResultSchema.parse>;
+      try {
+        const parsedJson = JSON.parse(rawText) as unknown;
+        result = AiTextResultSchema.parse(parsedJson);
+      } catch {
+        throw new AppError(
+          502,
+          "AI_PROVIDER_INVALID_OUTPUT",
+          "Gemini returned an invalid structured response.",
+        );
+      }
 
       return {
         provider: "gemini",
@@ -102,7 +140,8 @@ export class GeminiTextProvider implements AITextProvider {
       };
     } catch (error) {
       if (error instanceof AppError) throw error;
-      const message = error instanceof Error ? error.message : "Gemini generation failed.";
+      const rawMessage = error instanceof Error ? error.message : "Gemini generation failed.";
+      const message = sanitizeProviderErrorMessage(rawMessage, this.apiKey);
       if (/429|quota|rate limit/i.test(message)) {
         throw new AppError(
           429,
@@ -115,6 +154,13 @@ export class GeminiTextProvider implements AITextProvider {
           502,
           "AI_PROVIDER_AUTH_ERROR",
           "Gemini API key is invalid or lacks permission.",
+        );
+      }
+      if (/503|unavailable|high demand|overloaded/i.test(message)) {
+        throw new AppError(
+          503,
+          "AI_PROVIDER_UNAVAILABLE",
+          "Gemini API is temporarily experiencing high demand. Please try again shortly.",
         );
       }
       throw new AppError(502, "AI_PROVIDER_ERROR", message);
