@@ -44,7 +44,8 @@ export function InboxPage() {
 
   const liveItems = inboxQuery.data ?? [];
   const hasLiveItems = liveItems.length > 0;
-  const activeLiveItem = liveItems.find((item) => item.id === selectedLiveId) ?? liveItems[0] ?? null;
+  const activeLiveItem =
+    liveItems.find((item) => item.id === selectedLiveId) ?? liveItems[0] ?? null;
   const activeDemoItem =
     DEMO_INBOX_ITEMS.find((item) => item.id === selectedDemoId) ?? DEMO_INBOX_ITEMS[0] ?? null;
 
