@@ -133,13 +133,14 @@ export function AutomationsPage() {
       {canEdit ? (
         <Card>
           <CardContent className="p-5">
-            <form onSubmit={handleCreate} className="grid gap-3 lg:grid-cols-4">
+            <form onSubmit={handleCreate} className="grid gap-3 md:grid-cols-12">
               <Input
                 type="text"
                 required
                 placeholder="Rule name (e.g. Weekly Tips)"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                className="md:col-span-3"
               />
               <Input
                 type="text"
@@ -147,14 +148,17 @@ export function AutomationsPage() {
                 placeholder="Topic / content plan..."
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="lg:col-span-2"
+                className="md:col-span-5"
               />
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 sm:flex-nowrap md:col-span-4">
                 <Select
                   value={approvalMode}
                   onValueChange={(v) => setApprovalMode(v as "approval_required" | "auto_publish")}
                 >
-                  <SelectTrigger aria-label="Approval mode" className="flex-1">
+                  <SelectTrigger
+                    aria-label="Approval mode"
+                    className="min-w-[165px] flex-1 whitespace-nowrap"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -162,7 +166,7 @@ export function AutomationsPage() {
                     {canAdmin ? <SelectItem value="auto_publish">Auto-Publish</SelectItem> : null}
                   </SelectContent>
                 </Select>
-                <Button type="submit" size="sm" className="h-9">
+                <Button type="submit" size="sm" className="h-9 shrink-0">
                   <Plus />
                   <span>Create</span>
                 </Button>
@@ -191,7 +195,7 @@ export function AutomationsPage() {
                     </Badge>
                     <Badge variant="accent">
                       <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      {rule.approvalMode}
+                      {rule.approvalMode === "auto_publish" ? "Auto-Publish" : "Approval Required"}
                     </Badge>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">

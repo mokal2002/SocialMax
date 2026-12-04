@@ -884,7 +884,7 @@ export function ComposerPage() {
         </div>
 
         {/* Right: Platform-Specific Variants & Live Preview */}
-        <div className="min-w-0 space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-6 lg:sticky lg:top-20 lg:col-span-5 lg:self-start">
           <Card>
             <CardHeader className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -971,7 +971,7 @@ export function ComposerPage() {
                     <Button
                       type="button"
                       size="sm"
-                      variant="ghost"
+                      variant="outline"
                       onClick={() => {
                         const next: Record<string, string> = {};
                         for (const p of selectedPlatforms) next[p] = baseCaption;
@@ -986,7 +986,7 @@ export function ComposerPage() {
                     <Button
                       type="button"
                       size="sm"
-                      variant="ghost"
+                      variant="outline"
                       onClick={() => {
                         const text = `${activeFullPreview}${activeHashtags.length > 0 ? `\n\n${activeHashtags.join(" ")}` : ""}`;
                         void navigator.clipboard?.writeText(text).catch(() => undefined);

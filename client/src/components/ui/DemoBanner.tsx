@@ -20,7 +20,7 @@ export function DemoBanner({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/70 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200"
+      className="flex flex-col justify-between gap-3 rounded-xl border border-amber-300/70 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-950 sm:flex-row sm:items-center dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200"
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Sparkles
@@ -35,7 +35,7 @@ export function DemoBanner({
           </span>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Badge variant="warning">Demo</Badge>
         {onToggleDemo ? (
           <Button

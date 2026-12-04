@@ -274,8 +274,8 @@ export function MediaLibraryPage() {
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full sm:max-w-sm sm:flex-1">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -290,7 +290,7 @@ export function MediaLibraryPage() {
         </div>
 
         <Select value={mimeFilter} onValueChange={setMimeFilter}>
-          <SelectTrigger aria-label="Filter by media type" className="w-36">
+          <SelectTrigger aria-label="Filter by media type" className="w-full sm:w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -316,37 +316,73 @@ export function MediaLibraryPage() {
           title="No media assets in this workspace"
           description="Upload an image (JPEG, PNG, WebP, GIF) or video (MP4, MOV) up to 50 MB."
         />
-      ) : (
-        <div
-          className={
-            layout === "list"
-              ? "space-y-2.5"
-              : assets.length === 1
-                ? "grid grid-cols-1 gap-4"
-                : assets.length === 2
-                  ? "grid gap-4 sm:grid-cols-2"
-                  : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          }
-        >
+      ) : layout === "grid" ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {assets.map((asset) => (
-            <Card key={asset.id}>
-              <CardContent className="flex items-start justify-between gap-3 p-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <HardDrive className="h-4 w-4 shrink-0 text-primary" />
-                    <h2 className="truncate text-sm font-medium">{asset.name}</h2>
-                  </div>
-                  <div className="mt-1.5 text-xs text-muted-foreground">
-                    {asset.mimeType} · {formatBytes(asset.sizeBytes)}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+            <Card key={asset.id} className="flex flex-col overflow-hidden">
+              <div className="flex h-36 flex-col items-center justify-center gap-2 border-b bg-muted/35 px-4 text-center">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border bg-card text-primary shadow-2xs">
+                  <HardDrive className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  {asset.mimeType} · {formatBytes(asset.sizeBytes)}
+                </span>
+              </div>
+              <CardContent className="flex flex-1 flex-col justify-between gap-4 p-4">
+                <div className="min-w-0 space-y-2">
+                  <h2 className="truncate text-sm font-medium">{asset.name}</h2>
+                  <div className="flex flex-wrap gap-1.5">
                     <Badge variant="secondary">{asset.provider}</Badge>
                     <Badge variant="accent">{asset.source}</Badge>
                     {asset.isPrivate ? <Badge variant="outline">Private</Badge> : null}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                {canEdit ? (
+                  <div className="flex items-center justify-between gap-2 border-t pt-3">
+                    <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+                      <Link to="/composer" state={{ initialMediaIds: [asset.id] }}>
+                        <PenSquare className="h-3.5 w-3.5" />
+                        <span>Use in Post</span>
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setAssetToDelete(asset)}
+                      aria-label={`Delete ${asset.name}`}
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {assets.map((asset) => (
+            <Card key={asset.id}>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <HardDrive className="h-4 w-4 shrink-0 text-primary" />
+                    <h2 className="truncate text-sm font-medium">{asset.name}</h2>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span>
+                      {asset.mimeType} · {formatBytes(asset.sizeBytes)}
+                    </span>
+                    <Badge variant="secondary">{asset.provider}</Badge>
+                    <Badge variant="accent">{asset.source}</Badge>
+                    {asset.isPrivate ? <Badge variant="outline">Private</Badge> : null}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
                   {canEdit ? (
                     <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                       <Link to="/composer" state={{ initialMediaIds: [asset.id] }}>
