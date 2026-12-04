@@ -740,15 +740,37 @@ export function ComposerPage() {
                     Media Attachments ({activeMediaIds.length} on {activeRule.label})
                   </Label>
                   {canEdit ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setMediaPickerOpen(true)}
-                    >
-                      <ImagePlus />
-                      <span>Attach / Upload / AI Image</span>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      {activeMediaIds.length > 0 && selectedPlatforms.length > 1 ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setVariantMediaMap((prev) => {
+                              const next = { ...prev };
+                              for (const platform of selectedPlatforms) {
+                                next[platform] = [...activeMediaIds];
+                              }
+                              return next;
+                            });
+                            setIsDirty(true);
+                            toast.info("Applied attached media to all selected platforms.");
+                          }}
+                        >
+                          Apply Media to All
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setMediaPickerOpen(true)}
+                      >
+                        <ImagePlus />
+                        <span>Attach / Upload / AI Image</span>
+                      </Button>
+                    </div>
                   ) : null}
                 </div>
                 {activeMediaIds.length > 0 ? (
@@ -1223,10 +1245,19 @@ export function ComposerPage() {
             setIsDirty(true);
           }}
           onAttachAsset={(assetId) => {
+            const asset = mediaById.get(assetId);
+            const category = asset?.mimeType.startsWith("video/") ? "video" : "image";
             setVariantMediaMap((prev) => {
-              const current = prev[activePreviewPlatform] ?? [];
-              if (current.includes(assetId)) return prev;
-              return { ...prev, [activePreviewPlatform]: [...current, assetId] };
+              const next = { ...prev };
+              for (const platform of selectedPlatforms) {
+                const allowed = PLATFORM_CAPABILITY_RULES[platform].allowedMediaCategories;
+                if (asset && !allowed.includes(category)) continue;
+                const current = next[platform] ?? [];
+                if (!current.includes(assetId)) {
+                  next[platform] = [...current, assetId];
+                }
+              }
+              return next;
             });
             setIsDirty(true);
           }}

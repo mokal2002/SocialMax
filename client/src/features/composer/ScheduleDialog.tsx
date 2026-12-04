@@ -25,6 +25,15 @@ interface ScheduleDialogProps {
   onConfirmSchedule: (scheduledIso: string) => Promise<void>;
 }
 
+function getDefaultLocalDateAndTime(): { date: string; time: string } {
+  const d = new Date(Date.now() + 3600_000);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  };
+}
+
 export function ScheduleDialog({
   open,
   onOpenChange,
@@ -35,23 +44,19 @@ export function ScheduleDialog({
   validationWarnings,
   onConfirmSchedule,
 }: ScheduleDialogProps) {
-  const [dateValue, setDateValue] = useState(() => {
-    const d = new Date(Date.now() + 3600_000);
-    return d.toISOString().slice(0, 10);
-  });
-  const [timeValue, setTimeValue] = useState(() => {
-    const d = new Date(Date.now() + 3600_000);
-    return d.toISOString().slice(11, 16);
-  });
+  const [dateValue, setDateValue] = useState(() => getDefaultLocalDateAndTime().date);
+  const [timeValue, setTimeValue] = useState(() => getDefaultLocalDateAndTime().time);
   const [submitting, setSubmitting] = useState(false);
+
+  const parsedLocal = new Date(`${dateValue}T${timeValue}:00`);
+  const isValidDate = !Number.isNaN(parsedLocal.getTime());
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    const combined = new Date(`${dateValue}T${timeValue}:00`);
-    if (Number.isNaN(combined.getTime())) return;
+    if (!isValidDate) return;
     setSubmitting(true);
     try {
-      await onConfirmSchedule(combined.toISOString());
+      await onConfirmSchedule(parsedLocal.toISOString());
       onOpenChange(false);
     } finally {
       setSubmitting(false);
@@ -85,7 +90,7 @@ export function ScheduleDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="sched-time">Time ({timezone})</Label>
+              <Label htmlFor="sched-time">Time (Local)</Label>
               <Input
                 id="sched-time"
                 type="time"
@@ -95,6 +100,13 @@ export function ScheduleDialog({
               />
             </div>
           </div>
+
+          {isValidDate ? (
+            <p className="text-xs text-muted-foreground">
+              Stored UTC timestamp:{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5">{parsedLocal.toISOString()}</code>
+            </p>
+          ) : null}
 
           <div className="space-y-1.5">
             <Label>Target Platforms</Label>
@@ -129,7 +141,10 @@ export function ScheduleDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting || validationWarnings.length > 0}>
+            <Button
+              type="submit"
+              disabled={submitting || !isValidDate || validationWarnings.length > 0}
+            >
               {submitting ? "Scheduling..." : "Confirm Schedule"}
             </Button>
           </DialogFooter>

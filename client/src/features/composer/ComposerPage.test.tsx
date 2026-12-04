@@ -214,7 +214,7 @@ describe("Connected Composer Experience", () => {
 
     // Apply platform variants and close the AI Assistant sheet
     fireEvent.click(screen.getByRole("button", { name: "Apply Platform Variants" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close navigation menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
     await waitFor(() => {
       expect(screen.getByLabelText("LinkedIn variant caption")).toHaveValue(

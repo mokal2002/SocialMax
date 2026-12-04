@@ -41,7 +41,7 @@ export const SheetContent = React.forwardRef<
     >
       {children}
       <SheetPrimitive.Close
-        aria-label="Close navigation menu"
+        aria-label="Close"
         className="absolute top-3.5 right-3.5 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <X className="h-4 w-4" />
