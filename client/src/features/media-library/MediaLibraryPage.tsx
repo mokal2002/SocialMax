@@ -318,7 +318,15 @@ export function MediaLibraryPage() {
         />
       ) : (
         <div
-          className={layout === "grid" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-2.5"}
+          className={
+            layout === "list"
+              ? "space-y-2.5"
+              : assets.length === 1
+                ? "grid grid-cols-1 gap-4"
+                : assets.length === 2
+                  ? "grid gap-4 sm:grid-cols-2"
+                  : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          }
         >
           {assets.map((asset) => (
             <Card key={asset.id}>
