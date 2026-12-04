@@ -163,4 +163,55 @@ describe("Authentication and Workspace Tenancy API", () => {
     expect(removeOwnerRes.status).toBe(400);
     expect(removeOwnerRes.body.error.code).toBe("CANNOT_REMOVE_OWNER");
   });
+
+  it("never uses password as workspace name or slug, preserves custom names, and keeps login read-only", async () => {
+    const agent = request.agent(app);
+    const secretPassword = "@password2002";
+
+    // Reject registration if workspaceName equals password (and do not leave orphaned user)
+    const rejectedReg = await agent.post("/api/v1/auth/register").send({
+      name: "Aniket Mokal",
+      email: "aniket@example.com",
+      password: secretPassword,
+      workspaceName: secretPassword,
+    });
+    expect(rejectedReg.status).toBe(400);
+    expect(rejectedReg.body.error.code).toBe("INVALID_WORKSPACE_NAME");
+    expect(await UserModel.findOne({ email: "aniket@example.com" })).toBeNull();
+
+    // Register without explicit workspaceName -> defaults to "<Display Name>'s Workspace"
+    const defaultReg = await agent.post("/api/v1/auth/register").send({
+      name: "Aniket Mokal",
+      email: "aniket@example.com",
+      password: secretPassword,
+    });
+    expect(defaultReg.status).toBe(201);
+    expect(defaultReg.body.workspaces[0].name).toBe("Aniket Mokal's Workspace");
+    expect(defaultReg.body.workspaces[0].slug).toMatch(/^aniket-mokal-s-workspace-/);
+    expect(JSON.stringify(defaultReg.body)).not.toContain(secretPassword);
+    expect(JSON.stringify(defaultReg.body)).not.toContain("passwordHash");
+
+    const csrf = defaultReg.body.csrfToken as string;
+
+    // Create a second custom workspace (verifies workspace switching & custom name preservation)
+    const customWs = await agent
+      .post("/api/v1/workspaces")
+      .set("X-CSRF-Token", csrf)
+      .send({ name: "Custom Brand Studio", timezone: "UTC" });
+    expect(customWs.status).toBe(201);
+    expect(customWs.body.workspace.name).toBe("Custom Brand Studio");
+
+    // Login preserves both workspace names and never leaks password fields
+    const loginRes = await agent.post("/api/v1/auth/login").send({
+      email: "aniket@example.com",
+      password: secretPassword,
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.workspaces.map((w: { name: string }) => w.name)).toEqual([
+      "Aniket Mokal's Workspace",
+      "Custom Brand Studio",
+    ]);
+    expect(JSON.stringify(loginRes.body)).not.toContain(secretPassword);
+    expect(JSON.stringify(loginRes.body)).not.toContain("passwordHash");
+  });
 });

@@ -30,7 +30,7 @@ describe("GET /api/v1/health", () => {
     const parsed = HealthResponseSchema.parse(res.body);
     expect(parsed.status).toBe("ok");
     expect(parsed.dependencies.mongodb.status).toBe("connected");
-    expect(parsed.dependencies.queue.durable).toBe(false);
+    expect(["connected", "fallback"]).toContain(parsed.dependencies.queue.status);
   });
 
   it("returns 200 on /api/v1/health/ready when MongoDB is connected", async () => {

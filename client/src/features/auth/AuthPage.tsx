@@ -222,6 +222,17 @@ export function AuthPage({ health }: AuthPageProps) {
                   </div>
 
                   <div className="space-y-1.5">
+                    <Label htmlFor="reg-workspace">Initial workspace name (optional)</Label>
+                    <Input
+                      id="reg-workspace"
+                      type="text"
+                      autoComplete="organization"
+                      placeholder="Acme Marketing"
+                      {...registerForm.register("workspaceName")}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
                     <Label htmlFor="reg-password">Password (min 8 chars)</Label>
                     <Input
                       id="reg-password"
@@ -235,17 +246,6 @@ export function AuthPage({ health }: AuthPageProps) {
                         {registerForm.formState.errors.password.message}
                       </p>
                     ) : null}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="reg-workspace">Initial workspace name (optional)</Label>
-                    <Input
-                      id="reg-workspace"
-                      type="text"
-                      autoComplete="organization"
-                      placeholder="Acme Marketing"
-                      {...registerForm.register("workspaceName")}
-                    />
                   </div>
 
                   <Button

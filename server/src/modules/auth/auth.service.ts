@@ -116,7 +116,8 @@ export async function registerUser(
     passwordHash,
   });
 
-  const wsName = input.workspaceName?.trim() || `${input.name}'s Workspace`;
+  const defaultWsName = input.name.trim() ? `${input.name.trim()}'s Workspace` : "My Workspace";
+  const wsName = input.workspaceName?.trim() || defaultWsName;
   const workspace = await WorkspaceModel.create({
     name: wsName,
     slug: buildWorkspaceSlug(wsName),
