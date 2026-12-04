@@ -31,8 +31,8 @@ export function AppShell({ health, children }: AppShellProps) {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onOpenMobileMenu={() => setMobileMenuOpen(true)} health={health} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+        <main className="w-full min-w-0 flex-1 px-4 py-6 md:px-[22px] lg:px-6 min-[1440px]:px-[30px] min-[1920px]:px-9">
+          <div className="mx-auto w-full max-w-[1680px] min-w-0">{children}</div>
         </main>
       </div>
     </div>

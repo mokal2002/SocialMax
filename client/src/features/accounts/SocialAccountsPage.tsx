@@ -122,9 +122,9 @@ export function SocialAccountsPage() {
       {connectedAccounts.length > 0 ? (
         <section className="space-y-3">
           <h2 className="text-base font-semibold">Connected Channels</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {connectedAccounts.map((acc) => (
-              <Card key={acc.id} className="border-emerald-500/30">
+              <Card key={acc.id} className="h-full border-emerald-500/30">
                 <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -155,9 +155,9 @@ export function SocialAccountsPage() {
       ) : null}
 
       {accountsQuery.isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <Card key={i}>
+            <Card key={i} className="h-full">
               <CardHeader>
                 <Skeleton className="h-5 w-32" />
                 <Skeleton className="h-4 w-48" />
@@ -169,13 +169,13 @@ export function SocialAccountsPage() {
           ))}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {providers.map((provider) => {
             const isDemoSample =
               showDemo && ["instagram", "linkedin", "youtube"].includes(provider.provider);
 
             return (
-              <Card key={provider.provider} className="flex flex-col justify-between">
+              <Card key={provider.provider} className="flex h-full flex-col justify-between">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">

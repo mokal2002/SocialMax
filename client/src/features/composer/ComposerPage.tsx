@@ -551,7 +551,7 @@ export function ComposerPage() {
       {/* Main Unified Workspace */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Post Setup & Content Editor */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
           {/* A. Post Setup */}
           <Card>
             <CardHeader className="pb-3">
@@ -884,7 +884,7 @@ export function ComposerPage() {
         </div>
 
         {/* Right: Platform-Specific Variants & Live Preview */}
-        <div className="space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           <Card>
             <CardHeader className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

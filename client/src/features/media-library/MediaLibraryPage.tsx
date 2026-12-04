@@ -275,7 +275,7 @@ export function MediaLibraryPage() {
       </Card>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-56 flex-1 max-w-sm">
+        <div className="relative w-full sm:max-w-sm sm:flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"

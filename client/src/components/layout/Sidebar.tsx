@@ -200,7 +200,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       <aside
         className={cn(
           "hidden shrink-0 border-r border-sidebar-border transition-[width] duration-200 lg:block",
-          collapsed ? "w-16" : "w-60",
+          collapsed ? "w-16" : "w-56",
         )}
       >
         <div className="sticky top-0 h-dvh">
