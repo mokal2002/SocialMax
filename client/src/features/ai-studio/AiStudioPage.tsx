@@ -74,6 +74,10 @@ export function AiStudioPage() {
     "We just streamlined how creator teams plan, review, and schedule multi-platform posts—without losing brand voice consistency. Draft once, tailor per channel, and keep human approval in the loop.",
   );
   const [hashtags, setHashtags] = useState<string[]>(["#SocialMedia", "#CreatorWorkflow"]);
+  const [suggestedCta, setSuggestedCta] = useState("");
+  const [platformVariants, setPlatformVariants] = useState<
+    Array<{ platform: string; caption: string; hashtags: string[] }>
+  >([]);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [isLiveResult, setIsLiveResult] = useState(false);
 
@@ -126,6 +130,8 @@ export function AiStudioPage() {
       if (job.result) {
         setDraftOutput(job.result.caption);
         setHashtags(job.result.hashtags);
+        setSuggestedCta(job.result.suggestedCta ?? "");
+        setPlatformVariants(job.result.platformVariants ?? []);
         setWarnings(job.result.warnings);
         setIsLiveResult(true);
         toast.success("AI draft generated.");
@@ -424,7 +430,11 @@ export function AiStudioPage() {
                         onClick={() =>
                           navigate("/composer", {
                             state: {
-                              initialCaption: `${draftOutput}${hashtags.length > 0 ? `\n\n${hashtags.join(" ")}` : ""}`,
+                              initialCaption: draftOutput,
+                              initialHashtags: hashtags,
+                              initialCta: suggestedCta,
+                              initialPlatforms: [platform],
+                              platformVariants,
                             },
                           })
                         }
@@ -528,9 +538,26 @@ export function AiStudioPage() {
                       {generatedAsset.mimeType} · {generatedAsset.provider}
                     </div>
                   </div>
-                  <Button asChild size="sm">
-                    <Link to="/media">Open Media Library</Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() =>
+                        navigate("/composer", {
+                          state: {
+                            initialMediaIds: [generatedAsset.id],
+                            initialPlatforms: [platform],
+                          },
+                        })
+                      }
+                    >
+                      <PenSquare />
+                      <span>Use in Composer</span>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
+                      <Link to="/media">Open Media Library</Link>
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -659,17 +686,41 @@ export function AiStudioPage() {
                   ({job.provider}/{job.modelName})
                 </span>
               </div>
-              <Badge
-                variant={
-                  job.status === "completed"
-                    ? "success"
-                    : job.status === "queued" || job.status === "processing"
-                      ? "accent"
-                      : "destructive"
-                }
-              >
-                {job.status}
-              </Badge>
+              <div className="flex items-center gap-2">
+                {job.status === "completed" && (job.result || job.mediaAssetId) ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() =>
+                      navigate("/composer", {
+                        state: {
+                          initialCaption: job.result?.caption ?? "",
+                          initialHashtags: job.result?.hashtags ?? [],
+                          initialCta: job.result?.suggestedCta ?? "",
+                          initialMediaIds: job.mediaAssetId ? [job.mediaAssetId] : [],
+                          platformVariants: job.result?.platformVariants ?? [],
+                        },
+                      })
+                    }
+                  >
+                    <PenSquare className="h-3 w-3" />
+                    <span>Use in Composer</span>
+                  </Button>
+                ) : null}
+                <Badge
+                  variant={
+                    job.status === "completed"
+                      ? "success"
+                      : job.status === "queued" || job.status === "processing"
+                        ? "accent"
+                        : "destructive"
+                  }
+                >
+                  {job.status}
+                </Badge>
+              </div>
             </div>
           ))}
           {(historyQuery.data ?? []).length === 0 ? (

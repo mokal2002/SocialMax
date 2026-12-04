@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, CheckCircle2, Inbox, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, Inbox, PenSquare, Send } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -110,17 +111,31 @@ export function InboxPage() {
                       {msg.status}
                     </Badge>
                   </div>
-                  {msg.status !== "resolved" ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void handleResolve(msg.id)}
-                    >
-                      <CheckCircle2 />
-                      <span>Resolve</span>
+                  <div className="flex items-center gap-2">
+                    <Button asChild variant="ghost" size="sm">
+                      <Link
+                        to="/composer"
+                        state={{
+                          initialTitle: `Follow-up to ${msg.authorName}`,
+                          initialCaption: msg.body,
+                        }}
+                      >
+                        <PenSquare />
+                        <span>Create Post</span>
+                      </Link>
                     </Button>
-                  ) : null}
+                    {msg.status !== "resolved" ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void handleResolve(msg.id)}
+                      >
+                        <CheckCircle2 />
+                        <span>Resolve</span>
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
 
                 <p className="mt-2 text-sm text-muted-foreground">{msg.body}</p>

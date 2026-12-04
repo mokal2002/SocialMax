@@ -276,9 +276,11 @@ export function OverviewPage({
             ) : scheduledPosts.length > 0 ? (
               <div className="space-y-3">
                 {scheduledPosts.slice(0, 5).map((post) => (
-                  <div
+                  <Link
                     key={post.id}
-                    className="flex flex-col justify-between gap-2 rounded-lg border p-3.5 sm:flex-row sm:items-center"
+                    to="/composer"
+                    state={{ loadPostId: post.id }}
+                    className="flex flex-col justify-between gap-2 rounded-lg border p-3.5 transition hover:bg-accent/50 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{post.title}</p>
@@ -291,7 +293,7 @@ export function OverviewPage({
                     <Badge variant="accent" className="self-start sm:self-center">
                       {post.status}
                     </Badge>
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (

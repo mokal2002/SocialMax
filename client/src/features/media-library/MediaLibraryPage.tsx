@@ -7,6 +7,7 @@ import {
   HardDrive,
   List,
   Lock,
+  PenSquare,
   Search,
   Trash2,
   Upload,
@@ -338,18 +339,28 @@ export function MediaLibraryPage() {
                   </div>
                 </div>
 
-                {canEdit ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setAssetToDelete(asset)}
-                    aria-label={`Delete ${asset.name}`}
-                    className="h-8 w-8 text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                ) : null}
+                <div className="flex items-center gap-1">
+                  {canEdit ? (
+                    <Button asChild variant="outline" size="sm" className="h-8 text-xs">
+                      <Link to="/composer" state={{ initialMediaIds: [asset.id] }}>
+                        <PenSquare className="h-3.5 w-3.5" />
+                        <span>Use in Post</span>
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {canEdit ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setAssetToDelete(asset)}
+                      aria-label={`Delete ${asset.name}`}
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </div>
               </CardContent>
             </Card>
           ))}

@@ -4,12 +4,15 @@ import { SOCIAL_PROVIDERS } from "../constants.js";
 export const AI_TEXT_TASK_TYPES = [
   "caption",
   "hashtags",
+  "caption_hashtags",
   "ideas",
   "rewrite",
   "shorten",
   "expand",
   "translate",
   "repurpose",
+  "cta",
+  "variations",
 ] as const;
 export type AiTextTaskType = (typeof AI_TEXT_TASK_TYPES)[number];
 
@@ -27,6 +30,10 @@ export const GenerateAiTextInputSchema = z.object({
   length: z.enum(["short", "medium", "long"]).default("medium"),
   referenceText: z.string().trim().max(4000).optional().default(""),
   targetLanguage: z.string().trim().max(60).optional(),
+  objective: z.string().trim().max(120).optional(),
+  keywordsToInclude: z.string().trim().max(300).optional(),
+  hashtagsToAvoid: z.string().trim().max(300).optional(),
+  variationCount: z.coerce.number().int().min(1).max(3).optional(),
 });
 export type GenerateAiTextInput = z.infer<typeof GenerateAiTextInputSchema>;
 
@@ -36,6 +43,7 @@ export const AiTextResultSchema = z.object({
   suggestedCta: z.string().optional(),
   altText: z.string().optional(),
   rationale: z.string().optional(),
+  variations: z.array(z.string()).default([]),
   warnings: z.array(z.string()).default([]),
   platformVariants: z
     .array(

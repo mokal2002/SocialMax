@@ -1,7 +1,8 @@
 import type { AutomationSummary } from "@socialmax/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pause, Play, Plus, ShieldCheck, Trash2, Zap } from "lucide-react";
+import { Pause, PenSquare, Play, Plus, ShieldCheck, Trash2, Zap } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -251,9 +252,19 @@ export function AutomationsPage() {
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2.5"
             >
               <span className="font-medium">{run.logs.join(" ")}</span>
-              <Badge variant={run.status === "completed" ? "success" : "warning"}>
-                {run.status}
-              </Badge>
+              <div className="flex items-center gap-2">
+                {run.generatedPostId ? (
+                  <Button asChild variant="outline" size="sm" className="h-7 text-xs">
+                    <Link to="/composer" state={{ loadPostId: run.generatedPostId }}>
+                      <PenSquare className="h-3 w-3" />
+                      <span>Open Post</span>
+                    </Link>
+                  </Button>
+                ) : null}
+                <Badge variant={run.status === "completed" ? "success" : "warning"}>
+                  {run.status}
+                </Badge>
+              </div>
             </div>
           ))}
           {runs.length === 0 ? (

@@ -130,3 +130,11 @@
 - [x] Redesigned [AppShell.tsx](client/src/components/layout/AppShell.tsx), collapsible desktop [Sidebar.tsx](client/src/components/layout/Sidebar.tsx) (mobile `Sheet`), and [TopBar.tsx](client/src/components/layout/TopBar.tsx) (workspace switcher, theme menu, notifications, account menu, diagnostics dialog)
 - [x] Removed temporary phase/build-progress labels from user-facing UI while preserving `DemoBanner` and genuine infrastructure diagnostics
 - [x] Migrated all pages: Auth, Overview, Social Accounts, Composer, AI Studio, Calendar, Media Library, Unified Inbox, Analytics, Automations, and Settings
+
+## Connected AI Content Creation Experience
+
+- [x] Extended `GenerateAiTextInputSchema` and `AiTextResultSchema` in [shared/src/schemas/ai.ts](shared/src/schemas/ai.ts) + [aiTextProvider.ts](server/src/providers/ai/aiTextProvider.ts) for campaign objectives, keywords to include, hashtags to avoid, CTA, and multiple variations
+- [x] Redesigned [ComposerPage.tsx](client/src/features/composer/ComposerPage.tsx) as the central workspace with Post Setup, Content Editor, Hashtags, CTA, Media Attachments, Platform-Specific Tabs & Live Previews, Unsaved Changes protection, and Approval/Scheduling workflow
+- [x] Added [AiAssistantSheet.tsx](client/src/features/composer/AiAssistantSheet.tsx) inside Composer with 11 AI actions, editable preview (Replace / Append / Add Hashtags / Apply CTA / Apply Platform Variants / Copy / Regenerate), and Recent AI Outputs reuse
+- [x] Added [MediaPickerDialog.tsx](client/src/features/composer/MediaPickerDialog.tsx) (Media Library, direct Upload, AI Image Generation) and [ScheduleDialog.tsx](client/src/features/composer/ScheduleDialog.tsx)
+- [x] Connected AI Studio, Calendar, Media Library, Dashboard, Inbox, Analytics, and Automations directly into Composer via `ComposerHandoffState`

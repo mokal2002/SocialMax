@@ -55,6 +55,7 @@ export class GeminiTextProvider implements AITextProvider {
             suggestedCta: { type: Type.STRING },
             altText: { type: Type.STRING },
             rationale: { type: Type.STRING },
+            variations: { type: Type.ARRAY, items: { type: Type.STRING } },
             warnings: { type: Type.ARRAY, items: { type: Type.STRING } },
             platformVariants: {
               type: Type.ARRAY,

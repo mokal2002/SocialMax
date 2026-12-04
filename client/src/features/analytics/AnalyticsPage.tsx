@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Download } from "lucide-react";
+import { BarChart3, Download, PenSquare } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Area,
   AreaChart,
@@ -103,6 +104,12 @@ export function AnalyticsPage() {
               </a>
             </Button>
           ) : null}
+          <Button asChild size="sm">
+            <Link to="/composer">
+              <PenSquare />
+              <span>Create Post</span>
+            </Link>
+          </Button>
         </div>
       </div>
 

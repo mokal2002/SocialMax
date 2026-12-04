@@ -174,7 +174,9 @@ export function CalendarPage() {
                   </div>
                 </div>
                 <Button asChild variant="outline" size="sm">
-                  <Link to="/composer">Open in Composer</Link>
+                  <Link to="/composer" state={{ loadPostId: post.id }}>
+                    Open in Composer
+                  </Link>
                 </Button>
               </CardContent>
             </Card>

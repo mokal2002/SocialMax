@@ -56,12 +56,26 @@ export function buildUserPrompt(request: AITextRequest): string {
   if (request.targetLanguage?.trim()) {
     lines.push(`Target Translation Language: ${request.targetLanguage.trim()}`);
   }
+  if (request.objective?.trim()) {
+    lines.push(`Campaign Objective: ${request.objective.trim()}`);
+  }
+  if (request.keywordsToInclude?.trim()) {
+    lines.push(`Keywords to Include: ${request.keywordsToInclude.trim()}`);
+  }
+  if (request.hashtagsToAvoid?.trim()) {
+    lines.push(`Hashtags to Avoid: ${request.hashtagsToAvoid.trim()}`);
+  }
+  if (request.variationCount && request.variationCount > 1) {
+    lines.push(
+      `Generate ${request.variationCount} distinct caption options in the "variations" array.`,
+    );
+  }
   if (request.referenceText?.trim()) {
     lines.push(`Reference Material:\n${request.referenceText.trim()}`);
   }
 
   lines.push(
-    "Return JSON with: caption (string), hashtags (string[]), suggestedCta (string), altText (string), rationale (string), warnings (string[]), and platformVariants (array of { platform, caption, hashtags }).",
+    "Return JSON with: caption (string), hashtags (string[]), suggestedCta (string), altText (string), rationale (string), variations (string[]), warnings (string[]), and platformVariants (array of { platform, caption, hashtags }). Tailor each platformVariant to its platform's style and character limits.",
   );
 
   return lines.join("\n");
