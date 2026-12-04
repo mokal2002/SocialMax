@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, KeyRound, Link2, Share2, Trash2 } from "luci
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Alert, AlertDescription } from "../../components/ui/alert";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import {
@@ -111,13 +112,10 @@ export function SocialAccountsPage() {
       />
 
       {errorMsg ? (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{errorMsg}</span>
-        </div>
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" aria-hidden="true" />
+          <AlertDescription>{errorMsg}</AlertDescription>
+        </Alert>
       ) : null}
 
       {connectedAccounts.length > 0 ? (

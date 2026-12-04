@@ -46,6 +46,7 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { PageTransition } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { Progress } from "../../components/ui/progress";
 import { Separator } from "../../components/ui/separator";
 import { Skeleton } from "../../components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs";
@@ -941,6 +942,13 @@ export function ComposerPage() {
                         {activeFullPreview.length} / {activeRule.maxCaptionLength}
                       </span>
                     </div>
+                    <Progress
+                      value={Math.min(
+                        100,
+                        Math.round((activeFullPreview.length / activeRule.maxCaptionLength) * 100),
+                      )}
+                      className="h-1.5"
+                    />
                     <Textarea
                       rows={5}
                       aria-label={`${activeRule.label} variant caption`}

@@ -9,6 +9,7 @@ import {
 import { AlertCircle, ArrowRight, Database, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { Alert, AlertDescription } from "../../components/ui/alert";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
@@ -123,13 +124,10 @@ export function AuthPage({ health }: AuthPageProps) {
               </TabsList>
 
               {serverError ? (
-                <div
-                  role="alert"
-                  className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{serverError}</span>
-                </div>
+                <Alert variant="destructive" className="mt-4">
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <AlertDescription>{serverError}</AlertDescription>
+                </Alert>
               ) : null}
 
               <TabsContent value="login" className="mt-5">
