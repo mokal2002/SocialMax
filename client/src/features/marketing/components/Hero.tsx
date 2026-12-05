@@ -24,7 +24,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-black px-4 pt-20 pb-10 sm:px-6">
+    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#0E0918] px-4 pt-20 pb-10 sm:px-6">
       <Suspense fallback={null}>
         <HeroBackground />
       </Suspense>
@@ -59,7 +59,7 @@ export function Hero() {
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: reduced ? 0 : 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 w-full max-w-[640px] rounded-[24px] border border-white/15 bg-gradient-to-b from-[#1B0D24]/82 via-[#28132F]/76 to-[#3B1E3D]/70 p-4 text-left shadow-[0_28px_80px_rgba(0,0,0,0.68)] backdrop-blur-2xl sm:p-5"
+          className="mt-8 w-full max-w-[640px] rounded-[24px] border border-white/12 bg-gradient-to-b from-[#1A1329]/90 via-[#171124]/88 to-[#221936]/82 p-4 text-left shadow-[0_24px_70px_rgba(0,0,0,0.55),0_0_60px_rgba(255,109,90,0.08)] backdrop-blur-2xl sm:p-5"
         >
           <label htmlFor="hero-prompt-input" className="sr-only">
             Describe your campaign or post
@@ -89,7 +89,7 @@ export function Hero() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/50 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/25 hover:bg-black/75"
               >
                 <span>SocialMax Agent</span>
-                <span className="text-[10px] font-semibold tracking-wide text-[#FFAE1A]">NEW</span>
+                <span className="text-[10px] font-semibold tracking-wide text-[#FF6D5A]">NEW</span>
               </Link>
 
               <Link
@@ -103,7 +103,7 @@ export function Hero() {
               <button
                 type="submit"
                 aria-label="Start creating in SocialMax"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition-all hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#FF6D5A] text-white shadow-[0_0_20px_rgba(255,109,90,0.4)] transition-all hover:bg-[#ff7f6e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6D5A]"
               >
                 <ArrowUp className="h-4 w-4" aria-hidden="true" />
               </button>
