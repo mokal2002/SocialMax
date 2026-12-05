@@ -192,9 +192,11 @@ export function OverviewPage({
                 {showDemo ? DEMO_UPCOMING_POSTS.length : scheduledPosts.length}
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                {scheduledPosts.length > 0
-                  ? `${scheduledPosts.length} queued for publishing.`
-                  : "No posts scheduled."}
+                {showDemo
+                  ? `${DEMO_UPCOMING_POSTS.length} sample posts in queue.`
+                  : scheduledPosts.length > 0
+                    ? `${scheduledPosts.length} queued for publishing.`
+                    : "No posts scheduled."}
               </p>
             </CardContent>
           </Card>

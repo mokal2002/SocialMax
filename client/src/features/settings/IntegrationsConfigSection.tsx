@@ -217,7 +217,7 @@ export function IntegrationsConfigSection({
                   autoComplete="off"
                   value={geminiApiKey}
                   onChange={(e) => setGeminiApiKey(e.target.value)}
-                  placeholder="AIza... (leave blank to keep existing)"
+                  placeholder="AIza... (blank keeps current)"
                 />
               </div>
 
@@ -253,7 +253,7 @@ export function IntegrationsConfigSection({
                   autoComplete="off"
                   value={openaiApiKey}
                   onChange={(e) => setOpenaiApiKey(e.target.value)}
-                  placeholder="sk-... (leave blank to keep existing)"
+                  placeholder="sk-... (blank keeps current)"
                 />
               </div>
 
@@ -313,7 +313,7 @@ export function IntegrationsConfigSection({
                   autoComplete="off"
                   value={googleClientSecret}
                   onChange={(e) => setGoogleClientSecret(e.target.value)}
-                  placeholder="GOCSPX-... (leave blank to keep existing)"
+                  placeholder="GOCSPX-... (blank keeps current)"
                 />
               </div>
 

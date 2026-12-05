@@ -353,7 +353,7 @@ export function AiStudioPage() {
                         id="ai-ref"
                         value={referenceText}
                         onChange={(e) => setReferenceText(e.target.value)}
-                        placeholder="Notes, URL summary, or draft..."
+                        placeholder="Notes, URL, or draft..."
                       />
                     </div>
                   </div>

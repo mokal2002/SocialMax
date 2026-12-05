@@ -234,7 +234,7 @@ export function SettingsPage() {
                   <Input
                     id="ws-voice"
                     disabled={!canManage}
-                    placeholder="e.g. Clear, authoritative, approachable"
+                    placeholder="e.g. Clear, bold, friendly"
                     {...workspaceForm.register("brandVoice")}
                   />
                 </div>
