@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
 
-export type ThemePreference = "light" | "dark" | "glass" | "system";
+export type ThemePreference = "light" | "dark" | "glass" | "ios" | "system";
 
 const STORAGE_KEY = "socialmax-theme";
 
 function getStoredTheme(): ThemePreference {
   if (typeof window === "undefined") return "dark";
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark" || stored === "glass" || stored === "system") {
+  if (
+    stored === "light" ||
+    stored === "dark" ||
+    stored === "glass" ||
+    stored === "ios" ||
+    stored === "system"
+  ) {
     return stored;
   }
   return "dark";
 }
 
 function resolveIsDark(pref: ThemePreference): boolean {
-  if (pref === "dark" || pref === "glass") return true;
+  if (pref === "dark" || pref === "glass" || pref === "ios") return true;
   if (pref === "light") return false;
   if (typeof window === "undefined") return false;
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
@@ -30,8 +36,10 @@ export function useTheme() {
     const apply = (pref: ThemePreference) => {
       const dark = resolveIsDark(pref);
       const glass = pref === "glass";
+      const ios = pref === "ios";
       document.documentElement.classList.toggle("dark", dark);
       document.documentElement.classList.toggle("theme-glass", glass);
+      document.documentElement.classList.toggle("theme-ios", ios);
       setResolvedTheme(dark ? "dark" : "light");
     };
 
@@ -49,9 +57,16 @@ export function useTheme() {
   const toggleTheme = () => {
     setTheme((prev) => {
       if (prev === "system") return resolveIsDark("system") ? "light" : "dark";
-      return prev === "dark" || prev === "glass" ? "light" : "dark";
+      return prev === "dark" || prev === "glass" || prev === "ios" ? "light" : "dark";
     });
   };
 
-  return { theme, resolvedTheme, isGlass: theme === "glass", setTheme, toggleTheme };
+  return {
+    theme,
+    resolvedTheme,
+    isGlass: theme === "glass",
+    isIos: theme === "ios",
+    setTheme,
+    toggleTheme,
+  };
 }

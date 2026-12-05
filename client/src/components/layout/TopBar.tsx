@@ -11,6 +11,7 @@ import {
   Building2,
   Check,
   ChevronDown,
+  Layers,
   LogOut,
   Monitor,
   Moon,
@@ -238,7 +239,9 @@ export function TopBar({ health }: TopBarProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" aria-label="Theme preference">
-                {theme === "glass" ? (
+                {theme === "ios" ? (
+                  <Layers className="h-4 w-4 text-sky-400" />
+                ) : theme === "glass" ? (
                   <Sparkles className="h-4 w-4 text-primary" />
                 ) : resolvedTheme === "dark" ? (
                   <Moon className="h-4 w-4" />
@@ -267,6 +270,14 @@ export function TopBar({ health }: TopBarProps) {
                   Exp
                 </span>
                 {theme === "glass" ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme("ios")}>
+                <Layers className="h-4 w-4 text-sky-400" />
+                <span>iOS Backdrop</span>
+                <span className="ml-1.5 rounded bg-sky-400/15 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">
+                  New
+                </span>
+                {theme === "ios" ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setTheme("system")}>
                 <Monitor className="h-4 w-4" />

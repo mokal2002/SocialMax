@@ -17,10 +17,16 @@
           var prefersDark =
             window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
           var isGlass = stored === "glass";
+          var isIos = stored === "ios";
           var isDark =
-            isGlass || stored === "dark" || !stored || (stored === "system" && prefersDark);
+            isGlass ||
+            isIos ||
+            stored === "dark" ||
+            !stored ||
+            (stored === "system" && prefersDark);
           document.documentElement.classList.toggle("dark", isDark);
           document.documentElement.classList.toggle("theme-glass", isGlass);
+          document.documentElement.classList.toggle("theme-ios", isIos);
         } catch (e) {}
       })();
     </script>

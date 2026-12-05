@@ -6,7 +6,15 @@ import {
   type LoginInput,
   type RegisterInput,
 } from "@socialmax/shared";
-import { AlertCircle, ArrowRight, Database, Moon, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Database,
+  Layers,
+  Moon,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "../../components/ui/alert";
@@ -27,7 +35,7 @@ interface AuthPageProps {
 
 export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
   const { applySession } = useAuth();
-  const { isGlass, setTheme } = useTheme();
+  const { isGlass, isIos, setTheme } = useTheme();
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -82,11 +90,16 @@ export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => setTheme(isGlass ? "dark" : "glass")}
-          aria-pressed={isGlass}
+          onClick={() => setTheme(isIos ? "dark" : isGlass ? "ios" : "glass")}
+          aria-pressed={isGlass || isIos}
           className="absolute top-4 right-4 h-8 gap-1.5 rounded-full text-xs"
         >
-          {isGlass ? (
+          {isIos ? (
+            <>
+              <Layers className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+              <span>iOS Backdrop (New)</span>
+            </>
+          ) : isGlass ? (
             <>
               <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>Glass (Exp)</span>
