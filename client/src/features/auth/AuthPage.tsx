@@ -6,7 +6,7 @@ import {
   type LoginInput,
   type RegisterInput,
 } from "@socialmax/shared";
-import { AlertCircle, ArrowRight, Database, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowRight, Database, Moon, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "../../components/ui/alert";
@@ -16,6 +16,7 @@ import { Card, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import { useTheme } from "../../hooks/useTheme";
 import { ApiClientError, loginAccount, registerAccount } from "../../lib/api";
 import { useAuth } from "./useAuth";
 
@@ -26,6 +27,7 @@ interface AuthPageProps {
 
 export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
   const { applySession } = useAuth();
+  const { isGlass, setTheme } = useTheme();
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -75,7 +77,27 @@ export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
 
   return (
     <div className="grid min-h-dvh bg-background lg:grid-cols-2">
-      <div className="flex flex-col justify-center px-4 py-10 text-foreground sm:px-8 lg:px-12">
+      <div className="relative flex flex-col justify-center px-4 py-10 text-foreground sm:px-8 lg:px-12">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setTheme(isGlass ? "dark" : "glass")}
+          aria-pressed={isGlass}
+          className="absolute top-4 right-4 h-8 gap-1.5 rounded-full text-xs"
+        >
+          {isGlass ? (
+            <>
+              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Glass (Exp)</span>
+            </>
+          ) : (
+            <>
+              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Try Glass</span>
+            </>
+          )}
+        </Button>
         <div className="mx-auto w-full max-w-md space-y-6">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground shadow-sm ring-4 ring-primary/15">

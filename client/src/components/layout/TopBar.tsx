@@ -17,6 +17,7 @@ import {
   Plus,
   Search,
   Settings as SettingsIcon,
+  Sparkles,
   Sun,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -233,18 +234,20 @@ export function TopBar({ health }: TopBarProps) {
             ) : null}
           </Button>
 
-          {/* Theme Switcher (Light / Dark / System) */}
+          {/* Theme Switcher (Light / Dark / Glass / System) */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" aria-label="Theme preference">
-                {resolvedTheme === "dark" ? (
+                {theme === "glass" ? (
+                  <Sparkles className="h-4 w-4 text-primary" />
+                ) : resolvedTheme === "dark" ? (
                   <Moon className="h-4 w-4" />
                 ) : (
                   <Sun className="h-4 w-4" />
                 )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuLabel>Theme</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setTheme("light")}>
@@ -256,6 +259,14 @@ export function TopBar({ health }: TopBarProps) {
                 <Moon className="h-4 w-4" />
                 <span>Dark</span>
                 {theme === "dark" ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme("glass")}>
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span>Glass</span>
+                <span className="ml-1.5 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                  Exp
+                </span>
+                {theme === "glass" ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setTheme("system")}>
                 <Monitor className="h-4 w-4" />

@@ -73,6 +73,53 @@
   --sidebar-ring: #ff6d5a;
 }
 
+.theme-glass {
+  --background: #0e0918;
+  --foreground: #f8f7fc;
+  --card: rgba(26, 19, 44, 0.56);
+  --card-foreground: #f8f7fc;
+  --popover: rgba(22, 16, 38, 0.78);
+  --popover-foreground: #f8f7fc;
+  --primary: #ff6d5a;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-foreground: #f1effa;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #b8b2c9;
+  --accent: rgba(255, 109, 90, 0.16);
+  --accent-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.15);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #ff6d5a;
+  --sidebar: rgba(18, 12, 32, 0.62);
+  --sidebar-foreground: #f8f7fc;
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+}
+
+.theme-glass body {
+  background-color: #0e0918;
+  background-image:
+    radial-gradient(60% 48% at 15% 15%, rgba(255, 109, 90, 0.16) 0%, transparent 70%),
+    radial-gradient(55% 50% at 85% 20%, rgba(91, 70, 232, 0.2) 0%, transparent 72%),
+    radial-gradient(65% 55% at 50% 90%, rgba(234, 75, 113, 0.12) 0%, transparent 72%);
+  background-attachment: fixed;
+}
+
+.theme-glass [data-slot="card"],
+.theme-glass [data-slot="popover-content"],
+.theme-glass [data-slot="dialog-content"],
+.theme-glass [data-slot="dropdown-menu-content"],
+.theme-glass [data-slot="sheet-content"],
+.theme-glass [data-slot="sidebar-inner"] {
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 18px 44px -18px rgba(0, 0, 0, 0.65);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

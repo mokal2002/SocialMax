@@ -16,12 +16,11 @@
           var stored = localStorage.getItem("socialmax-theme");
           var prefersDark =
             window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var isDark = stored === "dark" || !stored || (stored === "system" && prefersDark);
-          if (isDark) {
-            document.documentElement.classList.add("dark");
-          } else {
-            document.documentElement.classList.remove("dark");
-          }
+          var isGlass = stored === "glass";
+          var isDark =
+            isGlass || stored === "dark" || !stored || (stored === "system" && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.classList.toggle("theme-glass", isGlass);
         } catch (e) {}
       })();
     </script>
