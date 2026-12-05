@@ -59,7 +59,7 @@ export function Hero() {
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: reduced ? 0 : 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 w-full max-w-[640px] rounded-[24px] border border-white/15 bg-gradient-to-b from-[#17142B]/80 via-[#25213D]/75 to-[#48425E]/70 p-4 text-left shadow-[0_28px_80px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:p-5"
+          className="mt-8 w-full max-w-[640px] rounded-[24px] border border-white/15 bg-gradient-to-b from-[#1B0D24]/82 via-[#28132F]/76 to-[#3B1E3D]/70 p-4 text-left shadow-[0_28px_80px_rgba(0,0,0,0.68)] backdrop-blur-2xl sm:p-5"
         >
           <label htmlFor="hero-prompt-input" className="sr-only">
             Describe your campaign or post
@@ -89,7 +89,7 @@ export function Hero() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/50 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/25 hover:bg-black/75"
               >
                 <span>SocialMax Agent</span>
-                <span className="text-[10px] font-semibold tracking-wide text-[#8FA8FF]">NEW</span>
+                <span className="text-[10px] font-semibold tracking-wide text-[#FFAE1A]">NEW</span>
               </Link>
 
               <Link
