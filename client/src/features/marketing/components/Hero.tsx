@@ -90,6 +90,7 @@ export function Hero() {
           <div className="mt-3 flex items-center justify-between gap-3 pt-2">
             <Link
               to="/register"
+              onClick={persistPrompt}
               aria-label="Attach media in SocialMax"
               className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/65 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
@@ -99,6 +100,7 @@ export function Hero() {
             <div className="flex items-center gap-2">
               <Link
                 to="/register"
+                onClick={persistPrompt}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/50 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/25 hover:bg-black/75"
               >
                 <span>SocialMax Agent</span>
@@ -107,6 +109,7 @@ export function Hero() {
 
               <Link
                 to="/register"
+                onClick={persistPrompt}
                 aria-label="Generate with AI"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               >

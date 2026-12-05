@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import { Badge } from "../../components/ui/badge";
@@ -38,6 +38,10 @@ export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
   const { isGlass, isIos, setTheme } = useTheme();
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [serverError, setServerError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
 
   const loginForm = useForm<LoginInput>({
     resolver: zodResolver(LoginInputSchema),
