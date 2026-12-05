@@ -72,26 +72,26 @@ describe("SocialMax Phase 2 Auth & AppShell", () => {
     await waitFor(
       () => {
         expect(
-          screen.getByRole("heading", { level: 1, name: /One calm workspace\./i }),
+          screen.getByRole("heading", { level: 1, name: /Create at the speed of AI/i }),
         ).toBeInTheDocument();
       },
       { timeout: 5000 },
     );
 
-    const signInLinks = screen.getAllByRole("link", { name: /Sign in/i });
-    fireEvent.click(signInLinks[0]!);
+    const registerLinks = screen.getAllByRole("link", { name: /^Register$/i });
+    fireEvent.click(registerLinks[0]!);
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /Sign in to SocialMax/i })).toBeInTheDocument();
-    });
-
-    const registerTab = screen.getByRole("tab", { name: "Register" });
-    fireEvent.mouseDown(registerTab);
-    fireEvent.click(registerTab);
     await waitFor(() => {
       expect(
         screen.getByRole("heading", { name: /Create your SocialMax account/i }),
       ).toBeInTheDocument();
+    });
+
+    const signInTab = screen.getByRole("tab", { name: "Sign In" });
+    fireEvent.mouseDown(signInTab);
+    fireEvent.click(signInTab);
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /Sign in to SocialMax/i })).toBeInTheDocument();
     });
   }, 15000);
 

@@ -1,163 +1,71 @@
-import { useEffect, useRef, useState } from "react";
-import { useInView } from "../hooks/useInView";
+import { useMouse } from "../hooks/useMouse";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  color: string;
-  alpha: number;
-}
-
-const NEON_COLORS = ["#FF6A1A", "#FF2E4D", "#8B3DFF", "#B26BFF", "#FFFFFF"];
-
 export default function HeroBackground() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const inView = useInView(containerRef, { threshold: 0.02 });
   const reduced = useReducedMotion();
-  const [enableCanvas, setEnableCanvas] = useState(false);
+  const mouse = useMouse(reduced);
 
-  useEffect(() => {
-    if (reduced || typeof window === "undefined") {
-      setEnableCanvas(false);
-      return;
-    }
-    const isMobile = window.innerWidth < 768;
-    const isLowPower =
-      typeof navigator !== "undefined" &&
-      typeof navigator.hardwareConcurrency === "number" &&
-      navigator.hardwareConcurrency <= 2;
-    setEnableCanvas(!isMobile && !isLowPower);
-  }, [reduced]);
-
-  useEffect(() => {
-    if (!enableCanvas || !inView) return;
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = container.clientWidth || 1200;
-    let height = container.clientHeight || 720;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      if (!container || !canvas) return;
-      width = container.clientWidth || 1200;
-      height = container.clientHeight || 720;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
-    const particles: Particle[] = Array.from({ length: 34 }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      radius: 1.5 + Math.random() * 2.5,
-      color: NEON_COLORS[i % NEON_COLORS.length]!,
-      alpha: 0.25 + Math.random() * 0.45,
-    }));
-
-    let mouseX = width * 0.5;
-    let mouseY = height * 0.35;
-    let hasMouse = false;
-    let rafId = 0;
-
-    const onMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
-      mouseY = e.clientY - rect.top;
-      hasMouse = true;
-    };
-
-    const draw = () => {
-      if (document.hidden) {
-        rafId = window.requestAnimationFrame(draw);
-        return;
-      }
-
-      ctx.clearRect(0, 0, width, height);
-
-      for (const p of particles) {
-        if (hasMouse) {
-          const dx = mouseX - p.x;
-          const dy = mouseY - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 220 && dist > 1) {
-            p.vx += (dx / dist) * 0.014;
-            p.vy += (dy / dist) * 0.014;
-          }
-        }
-
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
-        if (p.y < -10) p.y = height + 10;
-        if (p.y > height + 10) p.y = -10;
-
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      rafId = window.requestAnimationFrame(draw);
-    };
-
-    window.addEventListener("resize", resize);
-    window.addEventListener("mousemove", onMove, { passive: true });
-    rafId = window.requestAnimationFrame(draw);
-
-    return () => {
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMove);
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [enableCanvas, inView]);
+  const offsetX = reduced ? 0 : mouse.normalizedX * 18;
+  const offsetY = reduced ? 0 : mouse.normalizedY * 14;
 
   return (
     <div
-      ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-black"
     >
-      {/* Subtle architectural grid & noise */}
-      <div className="marketing-grid-bg absolute inset-0 opacity-80" />
-      <div className="marketing-noise absolute inset-0" />
-
-      {/* Stitch-style soft aurora gradient blobs */}
+      {/* Stitch-style luminous curved aurora sphere */}
       <div
-        className="absolute -top-36 left-[12%] h-[420px] w-[420px] rounded-full opacity-35 blur-[120px]"
-        style={{ background: "radial-gradient(circle, #FF6A1A 0%, transparent 70%)" }}
-      />
-      <div
-        className="absolute -top-24 right-[10%] h-[460px] w-[460px] rounded-full opacity-35 blur-[130px]"
-        style={{ background: "radial-gradient(circle, #8B3DFF 0%, transparent 70%)" }}
-      />
-      <div
-        className="absolute top-[38%] left-1/2 h-[340px] w-[520px] -translate-x-1/2 rounded-full opacity-25 blur-[120px]"
-        style={{ background: "radial-gradient(circle, #FF2E4D 0%, transparent 72%)" }}
+        className="absolute left-1/2 top-[52%] h-[780px] w-[1120px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-500 ease-out sm:h-[860px] sm:w-[1260px]"
+        style={{
+          transform: `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`,
+          background:
+            "radial-gradient(62% 58% at 54% 48%, rgba(28, 33, 128, 0.92) 0%, rgba(74, 58, 178, 0.78) 38%, rgba(92, 168, 224, 0.56) 62%, rgba(92, 225, 214, 0.34) 76%, rgba(0, 0, 0, 0) 100%)",
+          filter: "blur(36px)",
+        }}
       />
 
-      {enableCanvas ? <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" /> : null}
+      {/* Crisp bright crescent rim on the right & bottom-right arc */}
+      <div
+        className="absolute left-1/2 top-[53%] h-[640px] w-[960px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-85 transition-transform duration-700 ease-out sm:h-[720px] sm:w-[1080px]"
+        style={{
+          transform: `translate(calc(-50% + ${offsetX * 0.6}px), calc(-50% + ${offsetY * 0.6}px))`,
+          background:
+            "radial-gradient(closest-side, rgba(11, 10, 30, 0.88) 72%, rgba(124, 114, 245, 0.35) 89%, rgba(145, 226, 245, 0.45) 95%, rgba(0, 0, 0, 0) 100%)",
+          boxShadow: "0 0 90px 12px rgba(99, 134, 255, 0.28)",
+        }}
+      />
+
+      {/* Bottom cyan-teal ambient wash */}
+      <div
+        className="absolute inset-x-0 bottom-[-120px] mx-auto h-[380px] max-w-[1180px] opacity-75"
+        style={{
+          background:
+            "radial-gradient(58% 70% at 50% 60%, rgba(86, 194, 206, 0.34) 0%, rgba(54, 88, 168, 0.24) 45%, rgba(0, 0, 0, 0) 100%)",
+          filter: "blur(48px)",
+        }}
+      />
+
+      {/* Signature Stitch dot-matrix halftone pattern on the right arc & outer edges */}
+      <div
+        className="absolute inset-0 opacity-90"
+        style={{
+          backgroundImage: "radial-gradient(rgba(220, 228, 255, 0.42) 1.25px, transparent 1.25px)",
+          backgroundSize: "14px 14px",
+          maskImage:
+            "radial-gradient(ellipse 36% 42% at 77% 58%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 45%, transparent 78%), radial-gradient(ellipse 45% 45% at 24% 40%, rgba(0,0,0,0.28) 0%, transparent 70%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 36% 42% at 77% 58%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 45%, transparent 78%)",
+        }}
+      />
+
+      {/* Soft top & outer black vignette */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(85% 75% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.88) 100%)",
+        }}
+      />
     </div>
   );
 }
