@@ -135,8 +135,8 @@
   --muted-foreground: #a1a8b8;
   --accent: rgba(255, 255, 255, 0.1);
   --accent-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.14);
-  --input: rgba(0, 0, 0, 0.45);
+  --border: rgba(255, 255, 255, 0.16);
+  --input: rgba(255, 255, 255, 0.22);
   --ring: #38bdf8;
   --sidebar: rgba(0, 0, 0, 0.38);
   --sidebar-foreground: #f8fafc;
@@ -152,6 +152,12 @@
     radial-gradient(52% 48% at 86% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 70%),
     radial-gradient(62% 54% at 52% 92%, rgba(255, 109, 90, 0.12) 0%, transparent 72%);
   background-attachment: fixed;
+}
+
+.theme-ios input:not([type="checkbox"]):not([type="radio"]),
+.theme-ios textarea,
+.theme-ios [data-slot="select-trigger"] {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .theme-ios [data-slot="card"],
