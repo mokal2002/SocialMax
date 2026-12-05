@@ -21,11 +21,12 @@ import { useAuth } from "./useAuth";
 
 interface AuthPageProps {
   health?: HealthResponse;
+  initialMode?: "login" | "register";
 }
 
-export function AuthPage({ health }: AuthPageProps) {
+export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
   const { applySession } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const loginForm = useForm<LoginInput>({

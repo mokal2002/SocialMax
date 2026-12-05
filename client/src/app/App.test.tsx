@@ -51,7 +51,7 @@ describe("SocialMax Phase 2 Auth & AppShell", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows login and register UI when unauthenticated", async () => {
+  it("shows marketing page on / and login/register UI on /login when unauthenticated", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -69,6 +69,18 @@ describe("SocialMax Phase 2 Auth & AppShell", () => {
 
     render(<App />);
 
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("heading", { level: 1, name: /One calm workspace\./i }),
+        ).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+
+    const signInLinks = screen.getAllByRole("link", { name: /Sign in/i });
+    fireEvent.click(signInLinks[0]!);
+
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Sign in to SocialMax/i })).toBeInTheDocument();
     });
@@ -81,7 +93,7 @@ describe("SocialMax Phase 2 Auth & AppShell", () => {
         screen.getByRole("heading", { name: /Create your SocialMax account/i }),
       ).toBeInTheDocument();
     });
-  });
+  }, 15000);
 
   it("renders workspace switcher, health status, and navigates routes when authenticated", async () => {
     vi.stubGlobal(

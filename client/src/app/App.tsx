@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { Skeleton } from "../components/ui/skeleton";
@@ -19,6 +20,8 @@ import { InboxPage } from "../features/inbox/InboxPage";
 import { MediaLibraryPage } from "../features/media-library/MediaLibraryPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { fetchSystemHealth } from "../lib/api";
+
+const MarketingPage = lazy(() => import("../features/marketing/MarketingPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -50,7 +53,28 @@ function RoutedWorkspace() {
   }
 
   if (!user) {
-    return <AuthPage health={healthQuery.data} />;
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-dvh items-center justify-center bg-[#05030A] text-white/70">
+            Loading...
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<MarketingPage />} />
+          <Route
+            path="/login"
+            element={<AuthPage health={healthQuery.data} initialMode="login" />}
+          />
+          <Route
+            path="/register"
+            element={<AuthPage health={healthQuery.data} initialMode="register" />}
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    );
   }
 
   return (
