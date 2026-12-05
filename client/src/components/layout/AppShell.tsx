@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
+import { ProductTour } from "../onboarding/ProductTour";
 
 interface AppShellProps {
   health?: HealthResponse;
@@ -24,6 +25,7 @@ export function AppShell({ health, children }: AppShellProps) {
           <div className="mx-auto w-full max-w-[1520px] min-w-0">{children}</div>
         </main>
       </SidebarInset>
+      <ProductTour />
     </SidebarProvider>
   );
 }

@@ -95,8 +95,15 @@ export function AppSidebar() {
                       item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
                     const isAi = item.id === "ai-studio";
 
+                    const tourId =
+                      item.id === "composer"
+                        ? "nav-composer"
+                        : item.id === "ai-studio"
+                          ? "nav-ai-studio"
+                          : undefined;
+
                     return (
-                      <SidebarMenuItem key={item.id}>
+                      <SidebarMenuItem key={item.id} data-tour={tourId}>
                         <SidebarMenuButton asChild isActive={isActive} tooltip={item.label}>
                           <NavLink
                             to={item.path}

@@ -2,8 +2,10 @@ import type { HealthResponse } from "@socialmax/shared";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowRight,
   CalendarClock,
   CheckCircle2,
+  Compass,
   Database,
   Layers,
   PenSquare,
@@ -28,6 +30,8 @@ import { DemoBanner } from "../../components/ui/DemoBanner";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageTransition, StaggerGrid, StaggerItem } from "../../components/ui/MotionPrimitives";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { Progress } from "../../components/ui/progress";
+import { useProductTour } from "../../hooks/useProductTour";
 import {
   fetchAiStatus,
   fetchDriveStatus,
@@ -53,6 +57,12 @@ export function OverviewPage({
   onRetry,
 }: OverviewPageProps) {
   const { activeWorkspace } = useAuth();
+  const {
+    completed: tourCompleted,
+    checklistDismissed,
+    startTour,
+    dismissChecklist,
+  } = useProductTour();
   const workspaceId = activeWorkspace?.id;
   const [showDemo, setShowDemo] = useState(false);
 
@@ -89,13 +99,22 @@ export function OverviewPage({
   );
   const driveConnected = Boolean(driveQuery.data?.connected);
 
-  const onboardingSteps = [
+  const onboardingSteps: Array<{
+    label: string;
+    done: boolean;
+    to?: string;
+    onClick?: () => void;
+  }> = [
+    { label: "Take the guided product tour", done: tourCompleted, onClick: startTour },
     { label: "Workspace & roles configured", done: true, to: "/settings" },
     { label: "Configure AI provider keys", done: aiReady, to: "/settings" },
     { label: "Connect Google Drive storage", done: driveConnected, to: "/media" },
     { label: "Connect a social account", done: liveAccountsCount > 0, to: "/accounts" },
+    { label: "Create your first post", done: allPosts.length > 0, to: "/composer" },
   ];
-  const allOnboardingDone = onboardingSteps.every((s) => s.done);
+  const completedCount = onboardingSteps.filter((s) => s.done).length;
+  const onboardingProgress = Math.round((completedCount / onboardingSteps.length) * 100);
+  const allOnboardingDone = completedCount === onboardingSteps.length;
   const infraNeedsAttention =
     isError ||
     health?.status !== "ok" ||
@@ -111,6 +130,10 @@ export function OverviewPage({
         badge={activeWorkspace ? <Badge variant="secondary">{activeWorkspace.name}</Badge> : null}
         actions={
           <>
+            <Button type="button" variant="outline" size="sm" onClick={startTour}>
+              <Compass />
+              <span>Take Tour</span>
+            </Button>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
               <RefreshCw className={isLoading ? "motion-safe:animate-spin" : ""} />
               <span>Refresh</span>
@@ -387,32 +410,74 @@ export function OverviewPage({
               </CardContent>
             </Card>
           ) : null}
-          {!allOnboardingDone ? (
+          {!allOnboardingDone && !checklistDismissed ? (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle>Getting Started</CardTitle>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle>Getting Started</CardTitle>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="accent">
+                      {completedCount} / {onboardingSteps.length}
+                    </Badge>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => dismissChecklist(true)}
+                      className="h-6 px-2 text-xs text-muted-foreground"
+                    >
+                      Dismiss
+                    </Button>
+                  </div>
+                </div>
                 <CardDescription>
                   Complete these steps to finish setting up your workspace.
                 </CardDescription>
+                <Progress value={onboardingProgress} className="mt-2 h-1.5" />
               </CardHeader>
               <CardContent className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                {onboardingSteps.map((step) => (
-                  <Link
-                    key={step.label}
-                    to={step.to}
-                    className="flex items-center gap-2.5 rounded-lg border p-3 text-sm transition-colors hover:bg-accent"
-                  >
-                    <CheckCircle2
-                      className={
-                        step.done
-                          ? "h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                          : "h-4 w-4 shrink-0 text-muted-foreground/40"
-                      }
-                      aria-hidden="true"
-                    />
-                    <span className="font-medium">{step.label}</span>
-                  </Link>
-                ))}
+                {onboardingSteps.map((step) =>
+                  step.onClick ? (
+                    <button
+                      key={step.label}
+                      type="button"
+                      onClick={step.onClick}
+                      className="flex w-full items-center justify-between gap-2.5 rounded-lg border p-3 text-left text-sm transition-colors hover:bg-accent"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <CheckCircle2
+                          className={
+                            step.done
+                              ? "h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                              : "h-4 w-4 shrink-0 text-muted-foreground/40"
+                          }
+                          aria-hidden="true"
+                        />
+                        <span className="font-medium">{step.label}</span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                    </button>
+                  ) : (
+                    <Link
+                      key={step.label}
+                      to={step.to ?? "/"}
+                      className="flex items-center justify-between gap-2.5 rounded-lg border p-3 text-sm transition-colors hover:bg-accent"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <CheckCircle2
+                          className={
+                            step.done
+                              ? "h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                              : "h-4 w-4 shrink-0 text-muted-foreground/40"
+                          }
+                          aria-hidden="true"
+                        />
+                        <span className="font-medium">{step.label}</span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                    </Link>
+                  ),
+                )}
               </CardContent>
             </Card>
           ) : null}

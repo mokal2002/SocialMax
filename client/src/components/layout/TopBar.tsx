@@ -11,6 +11,7 @@ import {
   Building2,
   Check,
   ChevronDown,
+  HelpCircle,
   Layers,
   LogOut,
   Monitor,
@@ -43,6 +44,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "../../features/auth/useAuth";
+import { useProductTour } from "../../hooks/useProductTour";
 import { useTheme } from "../../hooks/useTheme";
 import {
   ApiClientError,
@@ -75,6 +77,7 @@ export function TopBar({ health }: TopBarProps) {
   const queryClient = useQueryClient();
   const { user, workspaces, activeWorkspace, setActiveWorkspaceId, refreshSession, logout } =
     useAuth();
+  const { startTour } = useProductTour();
   const { theme, resolvedTheme, setTheme } = useTheme();
 
   const notificationsQuery = useQuery({
@@ -147,7 +150,11 @@ export function TopBar({ health }: TopBarProps) {
           {/* Workspace Switcher Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-9 max-w-[180px] gap-2 px-2.5 sm:max-w-[220px]">
+              <Button
+                variant="outline"
+                data-tour="workspace-switcher"
+                className="h-9 max-w-[180px] gap-2 px-2.5 sm:max-w-[220px]"
+              >
                 <Building2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span className="truncate text-sm font-medium">
                   {activeWorkspace?.name ?? "Select workspace"}
@@ -197,6 +204,7 @@ export function TopBar({ health }: TopBarProps) {
             type="button"
             variant="outline"
             size="sm"
+            data-tour="command-palette"
             onClick={() => setCommandOpen(true)}
             className="hidden h-8 w-44 justify-between px-2.5 text-xs text-muted-foreground md:inline-flex xl:w-56"
           >
@@ -235,10 +243,28 @@ export function TopBar({ health }: TopBarProps) {
             ) : null}
           </Button>
 
+          {/* Guided Product Tour */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Guided product tour"
+            title="Take guided product tour"
+            onClick={startTour}
+          >
+            <HelpCircle className="h-4 w-4" />
+          </Button>
+
           {/* Theme Switcher (Light / Dark / Glass / System) */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label="Theme preference">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                data-tour="theme-switcher"
+                aria-label="Theme preference"
+              >
                 {theme === "ios" ? (
                   <Layers className="h-4 w-4 text-sky-400" />
                 ) : theme === "glass" ? (
