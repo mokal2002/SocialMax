@@ -3,74 +3,74 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #faf9fc;
+  --foreground: #140e24;
+  --card: #ffffff;
+  --card-foreground: #140e24;
+  --popover: #ffffff;
+  --popover-foreground: #140e24;
+  --primary: #ff6d5a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1edf7;
+  --secondary-foreground: #1e1633;
+  --muted: #f1edf7;
+  --muted-foreground: #685f7d;
+  --accent: #ece7f5;
+  --accent-foreground: #140e24;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: #e4deef;
+  --input: #dfd8ec;
+  --ring: #ff6d5a;
   --radius: 0.625rem;
-  --chart-1: oklch(0.205 0 0);
-  --chart-2: oklch(0.439 0 0);
-  --chart-3: oklch(0.556 0 0);
-  --chart-4: oklch(0.708 0 0);
-  --chart-5: oklch(0.87 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --chart-1: #ff6d5a;
+  --chart-2: #5b46e8;
+  --chart-3: #ea4b71;
+  --chart-4: #8b5cf6;
+  --chart-5: #f97316;
+  --sidebar: #f5f2fa;
+  --sidebar-foreground: #140e24;
+  --sidebar-primary: #ff6d5a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eae4f4;
+  --sidebar-accent-foreground: #140e24;
+  --sidebar-border: #e4deef;
+  --sidebar-ring: #ff6d5a;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.922 0 0);
-  --chart-2: oklch(0.708 0 0);
-  --chart-3: oklch(0.556 0 0);
-  --chart-4: oklch(0.439 0 0);
-  --chart-5: oklch(0.32 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.922 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0e0918;
+  --foreground: #f8f7fc;
+  --card: #171124;
+  --card-foreground: #f8f7fc;
+  --popover: #1b142b;
+  --popover-foreground: #f8f7fc;
+  --primary: #ff6d5a;
+  --primary-foreground: #ffffff;
+  --secondary: #221936;
+  --secondary-foreground: #f1effa;
+  --muted: #1e1630;
+  --muted-foreground: #a8a2b8;
+  --accent: #271e3d;
+  --accent-foreground: #ffffff;
+  --destructive: #f43f5e;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #ff6d5a;
+  --chart-1: #ff6d5a;
+  --chart-2: #5b46e8;
+  --chart-3: #ea4b71;
+  --chart-4: #a78bfa;
+  --chart-5: #fb923c;
+  --sidebar: #130d20;
+  --sidebar-foreground: #f8f7fc;
+  --sidebar-primary: #ff6d5a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #221936;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #ff6d5a;
 }
 
 @theme inline {
@@ -114,6 +114,7 @@
 
   html {
     font-family:
+      "Plus Jakarta Sans",
       Inter,
       ui-sans-serif,
       system-ui,
@@ -122,6 +123,12 @@
       "Segoe UI",
       Roboto,
       sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   }
 
   body {

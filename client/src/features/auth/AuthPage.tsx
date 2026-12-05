@@ -279,12 +279,20 @@ export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
       </div>
 
       <div className="relative hidden flex-col justify-between overflow-hidden border-l border-border/70 bg-muted/40 p-12 lg:flex">
-        <div className="flex items-center gap-2.5 text-sm font-semibold">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 50% at 25% 25%, rgba(255, 109, 90, 0.14) 0%, transparent 70%), radial-gradient(55% 55% at 80% 80%, rgba(91, 70, 232, 0.16) 0%, transparent 70%)",
+          }}
+        />
+        <div className="relative z-10 flex items-center gap-2.5 text-sm font-semibold">
           <span className="h-2 w-2 rounded-full bg-primary" />
           <span>SocialMax Command</span>
         </div>
 
-        <div className="max-w-lg space-y-6">
+        <div className="relative z-10 max-w-lg space-y-6">
           <Badge variant="accent">Multi-Tenant SaaS</Badge>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground">
             Create, approve, schedule, and measure every channel from one workspace.
@@ -310,8 +318,8 @@ export function AuthPage({ health, initialMode = "login" }: AuthPageProps) {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Neon Aurora UI powered by shadcn/ui &amp; Tailwind CSS v4.
+        <p className="relative z-10 text-xs text-muted-foreground">
+          SocialMax Platform powered by shadcn/ui &amp; Tailwind CSS v4.
         </p>
       </div>
     </div>

@@ -16,7 +16,7 @@
           var stored = localStorage.getItem("socialmax-theme");
           var prefersDark =
             window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var isDark = stored === "dark" || ((stored === "system" || !stored) && prefersDark);
+          var isDark = stored === "dark" || !stored || (stored === "system" && prefersDark);
           if (isDark) {
             document.documentElement.classList.add("dark");
           } else {

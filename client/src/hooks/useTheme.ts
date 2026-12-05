@@ -5,12 +5,12 @@ export type ThemePreference = "light" | "dark" | "system";
 const STORAGE_KEY = "socialmax-theme";
 
 function getStoredTheme(): ThemePreference {
-  if (typeof window === "undefined") return "system";
+  if (typeof window === "undefined") return "dark";
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === "light" || stored === "dark" || stored === "system") {
     return stored;
   }
-  return "system";
+  return "dark";
 }
 
 function resolveIsDark(pref: ThemePreference): boolean {
