@@ -116,7 +116,17 @@ export function ComposerPage() {
   const [activePreviewPlatform, setActivePreviewPlatform] = useState<SocialProvider>(
     handoff?.initialPlatforms?.[0] ?? "linkedin",
   );
-  const [baseCaption, setBaseCaption] = useState(handoff?.initialCaption ?? "");
+  const [initialPendingPrompt] = useState<string>(() => {
+    if (handoff?.initialCaption || typeof window === "undefined") return "";
+    try {
+      const saved = window.sessionStorage.getItem("socialmax-pending-prompt") ?? "";
+      if (saved) window.sessionStorage.removeItem("socialmax-pending-prompt");
+      return saved;
+    } catch {
+      return "";
+    }
+  });
+  const [baseCaption, setBaseCaption] = useState(handoff?.initialCaption ?? initialPendingPrompt);
   const [hashtags, setHashtags] = useState<string[]>(handoff?.initialHashtags ?? []);
   const [hashtagInput, setHashtagInput] = useState("");
   const [ctaText, setCtaText] = useState(handoff?.initialCta ?? "");
@@ -144,7 +154,7 @@ export function ComposerPage() {
   });
 
   const [isDirty, setIsDirty] = useState(
-    Boolean(handoff?.initialCaption || handoff?.initialMediaIds),
+    Boolean(handoff?.initialCaption || handoff?.initialMediaIds || initialPendingPrompt),
   );
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);

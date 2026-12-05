@@ -7,7 +7,17 @@ import {
   type WorkspaceMemberSummary,
 } from "@socialmax/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Shield, Trash2, UserPlus } from "lucide-react";
+import {
+  Check,
+  Layers,
+  Monitor,
+  Moon,
+  Shield,
+  Sparkles,
+  Sun,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -60,12 +70,14 @@ import {
   updateWorkspaceApi,
   updateWorkspaceMemberRoleApi,
 } from "../../lib/api";
+import { useTheme, type ThemePreference } from "../../hooks/useTheme";
 import { useAuth } from "../auth/useAuth";
 import { IntegrationsConfigSection } from "./IntegrationsConfigSection";
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
   const { activeWorkspace, refreshSession } = useAuth();
+  const { theme, setTheme } = useTheme();
   const workspaceId = activeWorkspace?.id;
   const canManage = activeWorkspace?.role === "owner" || activeWorkspace?.role === "admin";
 
@@ -244,6 +256,114 @@ export function SettingsPage() {
                   </Button>
                 ) : null}
               </form>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Appearance &amp; Theme</CardTitle>
+              <CardDescription>
+                Choose your preferred workspace surface style. Changes apply immediately across
+                every page.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {(
+                  [
+                    {
+                      id: "light",
+                      label: "Light",
+                      desc: "Warm clean surface",
+                      bg: "bg-[#faf9fc] border-[#e4deef]",
+                      bar: "bg-[#ff6d5a]",
+                      icon: Sun,
+                    },
+                    {
+                      id: "dark",
+                      label: "Dark",
+                      desc: "n8n slate-plum",
+                      bg: "bg-[#0e0918] border-white/15",
+                      bar: "bg-[#ff6d5a]",
+                      icon: Moon,
+                    },
+                    {
+                      id: "glass",
+                      label: "Glass",
+                      badge: "Exp",
+                      desc: "Frosted plum mesh",
+                      bg: "bg-gradient-to-br from-[#231438] via-[#140e24] to-[#2c193d] border-white/20",
+                      bar: "bg-[#ff6d5a]",
+                      icon: Sparkles,
+                    },
+                    {
+                      id: "ios",
+                      label: "iOS Backdrop",
+                      badge: "New",
+                      desc: "Transparent black",
+                      bg: "bg-gradient-to-br from-black via-[#0a0c12] to-[#121624] border-white/25",
+                      bar: "bg-[#38bdf8]",
+                      icon: Layers,
+                    },
+                    {
+                      id: "system",
+                      label: "System",
+                      desc: "Match OS setting",
+                      bg: "bg-gradient-to-r from-[#faf9fc] 50% to-[#0e0918] 50% border-border",
+                      bar: "bg-[#ff6d5a]",
+                      icon: Monitor,
+                    },
+                  ] as Array<{
+                    id: ThemePreference;
+                    label: string;
+                    badge?: string;
+                    desc: string;
+                    bg: string;
+                    bar: string;
+                    icon: typeof Sun;
+                  }>
+                ).map((item) => {
+                  const Icon = item.icon;
+                  const active = theme === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTheme(item.id)}
+                      aria-pressed={active}
+                      className={`group flex flex-col rounded-xl border p-3 text-left transition-all hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        active ? "border-primary bg-accent/40 ring-2 ring-primary/30" : "bg-card/60"
+                      }`}
+                    >
+                      <div
+                        className={`relative mb-3 h-14 w-full overflow-hidden rounded-lg border ${item.bg}`}
+                      >
+                        <div className="flex h-full flex-col justify-between p-2">
+                          <div className="flex items-center justify-between">
+                            <span className={`h-1.5 w-6 rounded-full ${item.bar}`} />
+                            {active ? (
+                              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="h-2 w-3/4 rounded bg-white/15" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                        <Icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                        <span>{item.label}</span>
+                        {item.badge ? (
+                          <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className="mt-0.5 text-xs text-muted-foreground">{item.desc}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
 

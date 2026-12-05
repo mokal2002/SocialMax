@@ -11,14 +11,27 @@ export function Hero() {
   const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
 
+  const persistPrompt = () => {
+    const trimmed = prompt.trim();
+    if (trimmed && typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem("socialmax-pending-prompt", trimmed);
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    persistPrompt();
     navigate("/register");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
+      persistPrompt();
       navigate("/register");
     }
   };
